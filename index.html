@@ -1,0 +1,693 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SHOGUN MMA - Artes Marciales Mixtas</title>
+<style>
+  *{box-sizing:border-box}
+  :root{
+    --red:#d61f26;--red-d:#9e151b;--bg:#0a0a0a;--card:rgba(12,12,12,.85);
+    --line:#2a2a2a;--txt:#f5f5f5;--mut:#a3a3a3;
+    --ease:cubic-bezier(0.23,1,0.32,1);
+  }
+  html{background:#000;scroll-behavior:smooth}
+  body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;color:var(--txt);line-height:1.5;background:transparent;-webkit-font-smoothing:antialiased}
+
+  /* Fondo a pantalla completa: reja metálica plateada sobre negro, usando la imagen enviada */
+  body::before{
+    content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;
+    background-image:linear-gradient(rgba(0,0,0,.14),rgba(0,0,0,.14)),url("WhatsApp%20Image%202026-11-30%20at%2016.49.13.jpeg");
+    background-position:center center;
+    background-size:cover;
+    background-repeat:no-repeat;
+    background-color:#000;
+  }
+
+  a{color:var(--red);text-decoration:none}
+  .wrap{max-width:1100px;margin:0 auto;padding:0 20px}
+  h1,h2,h3{font-family:"Arial Black",Impact,sans-serif;text-transform:uppercase;letter-spacing:.5px;margin:0}
+  h2{font-size:2rem;margin-bottom:8px}
+  .sub{color:var(--mut);margin:0 0 28px}
+  section{padding:70px 0;border-bottom:1px solid var(--line)}
+  .hidden{display:none!important}
+
+  /* NAV */
+  nav{position:sticky;top:0;z-index:10;background:rgba(0,0,0,.7);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+  nav .wrap{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;padding-top:12px;padding-bottom:12px}
+  .brand{font-family:"Arial Black",Impact,sans-serif;font-size:1.3rem;letter-spacing:2px}
+  .brand span{color:var(--red)}
+  .links{display:flex;gap:18px;flex-wrap:wrap}
+  .links a{position:relative;color:var(--txt);font-size:.9rem;font-weight:600;text-transform:uppercase;padding:4px 0}
+  .links a::after{content:"";position:absolute;left:0;right:0;bottom:-2px;height:2px;background:var(--red);transform:scaleX(0);transform-origin:left;transition:transform .3s var(--ease)}
+  .links a.alumnos{color:var(--red)}
+  @media(hover:hover) and (pointer:fine){.links a:hover::after{transform:scaleX(1)}}
+
+  /* HERO */
+  .hero{background:radial-gradient(circle at 70% 30%,rgba(214,31,38,.32),transparent 55%);padding:110px 0 90px;text-align:center}
+  .hero .kicker,.hero h1,.hero p,.tags,.hero .btn,.motto{animation:up .7s var(--ease) both}
+  .hero .kicker{animation-delay:.05s}
+  .hero h1{animation-delay:.12s}
+  .hero p{animation-delay:.2s}
+  .tags{animation-delay:.26s}
+  .hero .btn{animation-delay:.32s}
+  .motto{animation-delay:.4s}
+  @keyframes up{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+  .hero .kicker{color:var(--mut);letter-spacing:4px;text-transform:uppercase;font-size:.85rem}
+  .hero h1{font-size:clamp(3.2rem,11vw,7rem);color:#fff;line-height:1;margin:14px 0}
+  .hero h1 span{color:var(--red)}
+  .hero p{color:var(--mut);max-width:620px;margin:0 auto 30px;font-size:1.05rem}
+  .tags{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-bottom:32px}
+  .tags span{border:1px solid #333;padding:6px 14px;border-radius:999px;font-size:.85rem;color:var(--txt);background:rgba(12,12,12,.85)}
+  .btn{display:inline-block;padding:14px 26px;border-radius:10px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;border:0;cursor:pointer;font-size:.95rem;transition:transform .15s ease-out,background-color .2s,border-color .2s,color .2s}
+  .btn:active{transform:scale(.97)}
+  .btn-red{background:var(--red);color:#fff}
+  @media(hover:hover) and (pointer:fine){.btn-red:hover{background:var(--red-d)}}
+  .btn-ghost{background:transparent;color:var(--txt);border:1px solid #444}
+  @media(hover:hover) and (pointer:fine){.btn-ghost:hover{border-color:var(--red);color:var(--red)}}
+  .motto{margin-top:40px;color:#777;font-style:italic;font-size:.9rem}
+
+  /* REVEAL (aparición suave al hacer scroll; sin JS el contenido queda visible) */
+  html.js .reveal{opacity:0;transform:translateY(14px);transition:opacity .5s var(--ease),transform .5s var(--ease),border-color .25s ease-out}
+  html.js .reveal.in{opacity:1;transform:none}
+  @media(hover:hover) and (pointer:fine){html.js .reveal.in:hover{transform:translateY(-3px)}}
+
+  /* CARDS */
+  .grid{display:grid;gap:18px;grid-template-columns:1fr}
+  @media(min-width:640px){.grid{grid-template-columns:repeat(2,1fr)}}
+  @media(min-width:960px){.grid{grid-template-columns:repeat(3,1fr)}}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:22px;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+  .card:hover{border-color:var(--red)}
+  .card h3{font-size:1.15rem;margin-bottom:10px}
+  .card .meta{color:var(--mut);font-size:.9rem}
+  .card .price{margin-top:14px;font-size:1.4rem;font-weight:800;color:#fff}
+  .card .price small{font-size:.8rem;color:var(--mut);font-weight:400}
+  .bar{width:36px;height:4px;background:var(--red);border-radius:2px;margin-bottom:14px}
+
+  /* TIENDA */
+  .product .thumb{height:170px;display:grid;place-items:center;border-radius:12px;margin-bottom:16px;background:#050505;border:1px solid #333;overflow:hidden}
+  .product .thumb img{width:100%;height:100%;object-fit:cover;object-position:left center;transition:transform .5s var(--ease)}
+  @media(hover:hover) and (pointer:fine){.product:hover .thumb img{transform:scale(1.07)}}
+  .product .cat{font-size:.75rem;letter-spacing:1.5px;text-transform:uppercase;color:var(--mut)}
+  .product h3{font-size:1.05rem;margin:4px 0 6px}
+  .product .precio{font-size:1.5rem;font-weight:800;color:#fff;margin:8px 0 14px}
+  .product .btn{width:100%;text-align:center;padding:11px;font-size:.85rem}
+  .tienda-note{margin-top:18px;color:var(--mut);font-size:.85rem}
+
+  /* HORARIOS */
+  .table-wrap{overflow-x:auto;background:var(--card);border:1px solid var(--line);border-radius:16px;backdrop-filter:blur(6px)}
+  table{width:100%;border-collapse:collapse;min-width:560px}
+  th,td{padding:14px 16px;text-align:left;border-bottom:1px solid var(--line)}
+  th{background:rgba(29,29,29,.9);font-size:.8rem;text-transform:uppercase;letter-spacing:1px;color:var(--mut)}
+  td.disc{font-weight:700;color:#fff}
+  tr:last-child td{border-bottom:0}
+
+  /* ARANCELES */
+  .aranceles{background:var(--card);border:1px solid var(--line);border-radius:16px;overflow:hidden;backdrop-filter:blur(6px)}
+  .arancel-row{display:flex;justify-content:space-between;padding:16px 22px;border-bottom:1px solid var(--line);gap:12px}
+  .arancel-row:last-child{border-bottom:0}
+  .arancel-row b{font-size:1.05rem}
+  .arancel-row span{color:var(--red);font-weight:800}
+  .promo{margin-top:22px;padding:20px 22px;border-radius:16px;border:1px solid var(--red);background:rgba(214,31,38,.1)}
+  .promo h3{color:var(--red);font-size:1rem;margin-bottom:6px}
+
+  /* CONTACTO */
+  .contact-grid{display:grid;gap:18px;grid-template-columns:1fr}
+  @media(min-width:768px){.contact-grid{grid-template-columns:1fr 1fr}}
+  .contact-box{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:24px;backdrop-filter:blur(6px)}
+  .contact-box .big{font-size:1.3rem;font-weight:800;margin:6px 0 14px}
+
+  /* ALUMNOS */
+  .panel{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:22px;margin-bottom:20px;backdrop-filter:blur(6px)}
+  .panel h3{font-size:1rem;margin-bottom:14px;color:#fff}
+  .fgrid{display:grid;gap:12px;grid-template-columns:1fr}
+  @media(min-width:640px){.fgrid{grid-template-columns:1fr 1fr}}
+  label{display:block;font-size:.85rem;color:var(--mut);margin-bottom:4px}
+  input[type=text],input[type=tel],input[type=password],input[type=month],select{width:100%;padding:10px 12px;border-radius:8px;border:1px solid #333;background:#0a0a0a;color:var(--txt);font:inherit;transition:border-color .2s}
+  input:focus,select:focus{outline:none;border-color:var(--red)}
+  .checks{display:flex;flex-wrap:wrap;gap:8px}
+  .checks label{display:flex;align-items:center;gap:6px;background:#0a0a0a;border:1px solid #333;padding:7px 10px;border-radius:8px;color:var(--txt);font-size:.85rem;margin:0;cursor:pointer}
+  .checks input{width:auto}
+  .stats{display:grid;gap:14px;grid-template-columns:repeat(2,1fr);margin-bottom:20px}
+  @media(min-width:768px){.stats{grid-template-columns:repeat(4,1fr)}}
+  .stat{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;backdrop-filter:blur(6px)}
+  .stat .l{color:var(--mut);font-size:.8rem;text-transform:uppercase;letter-spacing:.5px}
+  .stat .v{font-size:1.5rem;font-weight:800;margin-top:4px}
+  .ok{color:#22c55e}.debt{color:#f87171}
+  .badge{display:inline-block;padding:3px 10px;border-radius:999px;font-size:.78rem;font-weight:700}
+  .badge.ok{background:rgba(34,197,94,.15);color:#4ade80}
+  .badge.debt{background:rgba(248,113,113,.15);color:#f87171}
+  .acts button{margin:2px 4px 2px 0;padding:5px 10px;border-radius:6px;border:0;font:inherit;font-size:.8rem;font-weight:600;cursor:pointer;transition:transform .15s ease-out}
+  .acts button:active{transform:scale(.96)}
+  .b-pay{background:#16a34a;color:#fff}
+  .b-edit{background:#333;color:#fff}
+  .b-del{background:#3b1212;color:#f87171}
+  .toolbar{display:flex;gap:12px;flex-wrap:wrap;align-items:center;justify-content:space-between;margin-bottom:14px}
+  .toolbar select{width:auto;min-width:200px}
+  .err{color:#f87171;font-size:.9rem;min-height:1.2em;margin-top:8px}
+  .lock-card{max-width:380px;margin:0 auto;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:26px;backdrop-filter:blur(6px)}
+  .muted{color:var(--mut);font-size:.9rem}
+  footer{text-align:center;padding:30px 0;color:#666;font-size:.85rem}
+
+  /* Movimiento reducido: sin animaciones */
+  @media (prefers-reduced-motion: reduce){
+    html{scroll-behavior:auto}
+    *,*::before,*::after{animation:none!important;transition:none!important}
+    html.js .reveal{opacity:1;transform:none}
+  }
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="wrap">
+    <div class="brand">SHOGUN <span>MMA</span></div>
+    <div class="links">
+      <a href="#inicio">Inicio</a>
+      <a href="#clases">Clases</a>
+      <a href="#horarios">Horarios</a>
+      <a href="#aranceles">Aranceles</a>
+      <a href="#tienda">Tienda</a>
+      <a href="#contacto">Contacto</a>
+      <a href="#alumnos" class="alumnos">Alumnos</a>
+    </div>
+  </div>
+</nav>
+
+<!-- INICIO -->
+<header id="inicio" class="hero">
+  <div class="wrap">
+    <div class="kicker">Artes Marciales Mixtas</div>
+    <h1>SHOGUN <span>FIGHT CLUB</span></h1>
+    <p>Entrená MMA, Muay Thai, Jiu Jitsu, Boxeo, Luta Livre y Funcional con profesores que te acompañan desde el primer día.</p>
+    <div class="tags">
+      <span>MMA</span><span>Muay Thai · K1</span><span>Jiu Jitsu Lotus</span><span>Luta Livre</span><span>Boxeo</span><span>MMA Infantiles (5 a 14)</span><span>FCT</span>
+    </div>
+    <a class="btn btn-red" href="https://wa.me/5491132388809?text=Hola%2C%20quiero%20una%20clase%20de%20prueba" target="_blank" rel="noopener">Pedí tu clase de prueba</a>
+    <p class="motto">Fortis Fortuna Adiuvat</p>
+  </div>
+</header>
+
+<!-- CLASES -->
+<section id="clases">
+  <div class="wrap">
+    <h2 class="reveal">Nuestras clases</h2>
+    <p class="sub reveal">Todas las disciplinas, con horarios de lunes a sábado.</p>
+    <div class="grid" id="clasesGrid"></div>
+  </div>
+</section>
+
+<!-- HORARIOS -->
+<section id="horarios">
+  <div class="wrap">
+    <h2 class="reveal">Horarios</h2>
+    <p class="sub reveal">Consultá por clases de prueba y matriculación.</p>
+    <div class="table-wrap reveal">
+      <table>
+        <thead><tr><th>Disciplina</th><th>Días</th><th>Horario</th></tr></thead>
+        <tbody>
+          <tr><td class="disc">MMA</td><td>Lunes, miércoles y viernes</td><td>10:00 a 11:30 y 20:00 a 21:30</td></tr>
+          <tr><td class="disc">Muay Thai - K1 - Kickboxing</td><td>Lunes, miércoles y viernes</td><td>19:00 a 20:00</td></tr>
+          <tr><td class="disc">Jiu Jitsu Lotus</td><td>Lunes, miércoles y viernes</td><td>18:00 a 19:00</td></tr>
+          <tr><td class="disc">Luta Livre - Catchwrestling</td><td>Martes y jueves</td><td>10:00 a 11:00 y 20:00 a 21:00</td></tr>
+          <tr><td class="disc">Boxeo</td><td>Martes y jueves</td><td>09:00 a 10:00 y 18:00 a 19:00</td></tr>
+          <tr><td class="disc">MMA Infantiles (5 a 14 años)</td><td>Martes y jueves</td><td>19:00 a 20:00</td></tr>
+          <tr><td class="disc">Preparación física (FCT)</td><td>Lunes a viernes</td><td>08:00 a 11:00 y 17:00 a 21:00 (clases de 1 hora)</td></tr>
+          <tr><td class="disc">Sparring MMA</td><td>Sábados</td><td>16:00 a 18:00</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<!-- ARANCELES -->
+<section id="aranceles">
+  <div class="wrap">
+    <h2 class="reveal">Aranceles 2026</h2>
+    <p class="sub reveal">Valores mensuales por disciplina.</p>
+    <div class="aranceles reveal" id="arancelesList"></div>
+    <div class="promo reveal">
+      <h3>Promociones</h3>
+      <p style="margin:0">$10 mil de descuento en cada actividad extra.</p>
+    </div>
+  </div>
+</section>
+
+<!-- TIENDA -->
+<section id="tienda">
+  <div class="wrap">
+    <h2 class="reveal">Tienda</h2>
+    <p class="sub reveal">Equipamiento de entrenamiento. Consultá disponibilidad y retiro en el gimnasio.</p>
+    <div class="grid" id="tiendaGrid"></div>
+    <p class="tienda-note reveal">Precios de referencia. Consultá por WhatsApp antes de venir.</p>
+  </div>
+</section>
+
+<!-- CONTACTO -->
+<section id="contacto">
+  <div class="wrap">
+    <h2 class="reveal">Contacto</h2>
+    <p class="sub reveal">Escribinos para consultar por clases de prueba y matriculación.</p>
+    <div class="contact-grid">
+      <div class="contact-box reveal">
+        <div class="muted">WhatsApp</div>
+        <div class="big">(11) 3238-8809</div>
+        <a class="btn btn-red" href="https://wa.me/5491132388809" target="_blank" rel="noopener">Escribir por WhatsApp</a>
+      </div>
+      <div class="contact-box reveal">
+        <div class="muted">Instagram</div>
+        <div class="big">@MMASHOGUN_</div>
+        <a class="btn btn-ghost" href="https://instagram.com/MMASHOGUN_" target="_blank" rel="noopener">Ver Instagram</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ALUMNOS (privado) -->
+<section id="alumnos">
+  <div class="wrap">
+    <h2>Alumnos</h2>
+    <p class="sub">Estado de cuotas del mes en curso.</p>
+
+    <div id="lockView" class="lock-card">
+      <label for="adminPass">Contraseña de administración</label>
+      <input type="password" id="adminPass" autocomplete="current-password">
+      <button type="button" id="unlockBtn" class="btn btn-red" style="width:100%;margin-top:14px">Ingresar</button>
+      <p id="lockErr" class="err"></p>
+    </div>
+
+    <div id="adminView" class="hidden">
+      <div class="stats">
+        <div class="stat"><div class="l">Alumnos</div><div class="v" id="stTotal">0</div></div>
+        <div class="stat"><div class="l">Al día</div><div class="v ok" id="stOk">0</div></div>
+        <div class="stat"><div class="l">Con deuda</div><div class="v debt" id="stDebt">0</div></div>
+        <div class="stat"><div class="l">Cobrado este mes</div><div class="v" id="stCobrado">$0</div></div>
+      </div>
+
+      <div class="panel">
+        <h3 id="formTitle">Nuevo alumno</h3>
+        <form id="studentForm">
+          <div class="fgrid">
+            <div>
+              <label for="sNombre">Nombre y apellido</label>
+              <input type="text" id="sNombre" maxlength="80" required>
+            </div>
+            <div>
+              <label for="sTel">Teléfono</label>
+              <input type="tel" id="sTel" maxlength="30">
+            </div>
+            <div style="grid-column:1/-1">
+              <label>Actividades</label>
+              <div class="checks" id="sActs"></div>
+            </div>
+            <div>
+              <label for="sUltimo">Fecha del último pago</label>
+              <input type="date" id="sUltimo">
+            </div>
+            <div>
+              <label>Cuota mensual calculada</label>
+              <input type="text" id="sCuota" readonly>
+            </div>
+          </div>
+          <div style="display:flex;gap:10px;margin-top:16px;flex-wrap:wrap">
+            <button type="submit" class="btn btn-red" id="saveBtn">Guardar alumno</button>
+            <button type="button" class="btn btn-ghost hidden" id="cancelBtn">Cancelar</button>
+          </div>
+          <p id="formErr" class="err"></p>
+        </form>
+      </div>
+
+      <div class="panel">
+        <div class="toolbar">
+          <h3 style="margin:0">Listado</h3>
+          <select id="filtroEstado">
+            <option value="todos">Todos</option>
+            <option value="aldia">Solo al día</option>
+            <option value="deuda">Solo con deuda</option>
+          </select>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Alumno</th><th>Actividades</th><th>Cuota</th><th>Último pago</th><th>Estado</th><th>Acciones</th></tr></thead>
+            <tbody id="studentsBody"></tbody>
+          </table>
+        </div>
+      </div>
+      <button type="button" class="btn btn-ghost" id="lockBtn" style="margin-top:4px">Bloquear panel</button>
+    </div>
+  </div>
+</section>
+
+<footer>© SHOGUN Fight Club · Artes Marciales Mixtas</footer>
+
+<script>
+  document.documentElement.classList.add('js');
+
+  // ---------- Configuración ----------
+  // Cambiá esta contraseña antes de publicar. Es solo una protección básica del lado del navegador.
+  const ADMIN_PASSWORD = 'shogun2026';
+  const DESCUENTO_EXTRA = 10000;
+  const WA = '5491132388809';
+
+  const ACTIVIDADES = [
+    { nombre: 'MMA', precio: 55000 },
+    { nombre: 'Luta Livre', precio: 45000 },
+    { nombre: 'Jiu Jitsu', precio: 45000 },
+    { nombre: 'Muay Thai', precio: 45000 },
+    { nombre: 'Boxeo', precio: 45000 },
+    { nombre: 'MMA Infantiles', precio: 45000 },
+    { nombre: 'Funcional FCT', precio: 45000 }
+  ];
+  const PRECIO = Object.fromEntries(ACTIVIDADES.map(a => [a.nombre, a.precio]));
+
+  const CLASES = [
+    { nombre: 'MMA', desc: 'Lun, mié y vie 10:00 y 20:00', precio: 55000 },
+    { nombre: 'Muay Thai - K1', desc: 'Lun, mié y vie 19:00', precio: 45000 },
+    { nombre: 'Jiu Jitsu Lotus', desc: 'Lun, mié y vie 18:00', precio: 45000 },
+    { nombre: 'Luta Livre', desc: 'Mar y jue 10:00 y 20:00', precio: 45000 },
+    { nombre: 'Boxeo', desc: 'Mar y jue 09:00 y 18:00', precio: 45000 },
+    { nombre: 'MMA Infantiles', desc: 'Mar y jue 19:00 · 5 a 14 años', precio: 45000 },
+    { nombre: 'Funcional FCT', desc: 'Lun a vie · preparación física', precio: 45000 }
+  ];
+
+  // Recorte de las miniaturas directamente desde la imagen de productos enviada.
+  // El recorte conserva los dibujos originales en blanco y negro.
+  const PRODUCT_IMAGE = 'Sin título.png';
+  const ICONOS = {
+    guanteMMA: '<svg viewBox="0 0 120 120"><path d="M42 24c0-6 5-10 11-10h14c8 0 13 5 13 13v20c4-2 9-1 11 3 2 4 1 8-2 11l-3 3c3 1 5 4 5 8v12c0 22-12 36-32 36-14 0-22-8-24-20l-4-24c-1-6 2-11 7-12l4-1z" fill="#d61f26"/><rect x="28" y="84" width="48" height="14" rx="4" fill="#111"/><path d="M50 40v22M62 38v24" stroke="#7f1d1d" stroke-width="3" stroke-linecap="round"/></svg>',
+    guanteBoxeo: '<svg viewBox="0 0 120 120"><path d="M30 60c0-24 18-40 40-40s30 14 30 34v18c0 20-14 34-34 34H52c-12 0-22-10-22-24z" fill="#d61f26"/><path d="M34 62c10 6 26 6 40 0" stroke="#fff" stroke-opacity=".5" stroke-width="3" fill="none" stroke-linecap="round"/><rect x="28" y="92" width="50" height="16" rx="5" fill="#111"/></svg>',
+    tibialRigido: '<svg viewBox="0 0 120 120"><path d="M40 14h40c4 0 6 3 6 7l4 80c0 6-4 9-8 9H38c-4 0-8-3-8-9l4-80c0-4 2-7 6-7z" fill="#d61f26"/><path d="M52 24v72M68 24v72" stroke="#7f1d1d" stroke-width="3"/><path d="M46 30h28" stroke="#fff" stroke-opacity=".4" stroke-width="3" stroke-linecap="round"/></svg>',
+    tibialMedia: '<svg viewBox="0 0 120 120"><path d="M40 30h40c4 0 6 3 6 7l2 44c0 5-3 8-7 8H39c-4 0-7-3-7-8l2-44c0-4 2-7 6-7z" fill="#d61f26"/><rect x="34" y="58" width="52" height="6" rx="3" fill="#111"/><rect x="34" y="78" width="52" height="6" rx="3" fill="#111"/><path d="M46 36h28" stroke="#fff" stroke-opacity=".4" stroke-width="3" stroke-linecap="round"/></svg>',
+    bucal: '<svg viewBox="0 0 120 120"><path d="M22 56c0-16 14-26 38-26s38 10 38 26c0 22-14 30-22 30-6 0-10-6-16-6s-10 6-16 6c-8 0-22-8-22-30z" fill="#d61f26"/><path d="M36 50c8 6 20 6 28 0" stroke="#fff" stroke-opacity=".45" stroke-width="3" fill="none" stroke-linecap="round"/></svg>',
+    vendas: '<svg viewBox="0 0 120 120"><circle cx="58" cy="60" r="34" fill="#d61f26"/><circle cx="58" cy="60" r="14" fill="#0a0a0a"/><path d="M86 72c10 4 16 14 14 26" stroke="#d61f26" stroke-width="10" fill="none" stroke-linecap="round"/><path d="M30 50h56M30 70h56" stroke="#7f1d1d" stroke-width="3" opacity=".6"/></svg>'
+  };
+
+  const TIENDA = [
+    { nombre: 'Guantes de MMA', cat: 'Guantes', precio: 55000, icono: 'guanteMMA' },
+    { nombre: 'Guantes de boxeo', cat: 'Guantes', precio: 55000, icono: 'guanteBoxeo' },
+    { nombre: 'Tibiales rígidos', cat: 'Protección', precio: 70000, icono: 'tibialRigido' },
+    { nombre: 'Tibiales media', cat: 'Protección', precio: 35000, icono: 'tibialMedia' },
+    { nombre: 'Bucales', cat: 'Protección', precio: 10000, icono: 'bucal' },
+    { nombre: 'Vendas', cat: 'Accesorios', precio: 10000, icono: 'vendas' }
+  ];
+
+  // ---------- Utilidades ----------
+  const $ = (id) => document.getElementById(id);
+  const fmt = (n) => '$' + Number(n).toLocaleString('es-AR');
+  const hoy = new Date();
+  const MES_ACTUAL = `${hoy.getFullYear()}-${String(hoy.getMonth() + 1).padStart(2, '0')}`;
+  const MESES = ['Enero','Febrero','Marzo','Abril','Mayo','Junio','Julio','Agosto','Septiembre','Octubre','Noviembre','Diciembre'];
+  const mesLegible = (ym) => { if (!ym) return '—'; const [y, m] = ym.split('-'); return `${MESES[+m - 1]}`; };
+  const fechaPagoLegible = (ymd) => {
+    if (!ymd) return '—';
+    const [y, m, d] = ymd.split('-').map(Number);
+    if (!m || !d) return mesLegible(ymd); // compatibilidad con pagos guardados antes como YYYY-MM
+    return `${MESES[m - 1]} ${d}`;
+  };
+  const newId = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+
+  function calcCuota(acts) {
+    const base = acts.reduce((s, a) => s + (PRECIO[a] || 0), 0);
+    return acts.length > 1 ? base - DESCUENTO_EXTRA * (acts.length - 1) : base;
+  }
+
+  // Aparición escalonada: cada elemento entra una sola vez, con un retraso corto
+  const io = 'IntersectionObserver' in window ? new IntersectionObserver((entries) => {
+    entries.forEach((en) => {
+      if (!en.isIntersecting) return;
+      const el = en.target;
+      el.classList.add('in');
+      io.unobserve(el);
+      setTimeout(() => { el.style.transitionDelay = ''; }, 900);
+    });
+  }, { threshold: 0.12 }) : null;
+
+  function observe(el, index = 0) {
+    if (!io) { el.classList.add('in'); return; }
+    el.classList.add('reveal');
+    el.style.transitionDelay = Math.min(index * 60, 300) + 'ms';
+    io.observe(el);
+  }
+
+  // ---------- Clases ----------
+  const clasesGrid = $('clasesGrid');
+  CLASES.forEach((c, i) => {
+    const card = document.createElement('div');
+    card.className = 'card';
+    const bar = document.createElement('div'); bar.className = 'bar';
+    const h = document.createElement('h3'); h.textContent = c.nombre;
+    const meta = document.createElement('div'); meta.className = 'meta'; meta.textContent = c.desc;
+    const price = document.createElement('div'); price.className = 'price';
+    price.textContent = fmt(c.precio) + ' ';
+    const small = document.createElement('small'); small.textContent = '/ mes';
+    price.appendChild(small);
+    card.append(bar, h, meta, price);
+    clasesGrid.appendChild(card);
+    observe(card, i);
+  });
+
+  // ---------- Aranceles ----------
+  const arancelesList = $('arancelesList');
+  ACTIVIDADES.forEach(a => {
+    const row = document.createElement('div');
+    row.className = 'arancel-row';
+    const b = document.createElement('b'); b.textContent = a.nombre;
+    const s = document.createElement('span'); s.textContent = fmt(a.precio);
+    row.append(b, s);
+    arancelesList.appendChild(row);
+  });
+
+  // ---------- Tienda ----------
+  const tiendaGrid = $('tiendaGrid');
+  TIENDA.forEach((p, i) => {
+    const card = document.createElement('div');
+    card.className = 'card product';
+
+    const thumb = document.createElement('div');
+    thumb.className = 'thumb';
+    const img = document.createElement('img');
+    img.src = PRODUCT_IMAGE;
+    img.alt = p.nombre + ' — ilustración original del catálogo';
+    img.loading = 'lazy';
+    img.style.objectPosition = `center ${Math.round((i + 0.5) / TIENDA.length * 100)}%`;
+    thumb.appendChild(img);
+
+    const cat = document.createElement('div'); cat.className = 'cat'; cat.textContent = p.cat;
+    const h = document.createElement('h3'); h.textContent = p.nombre;
+    const precio = document.createElement('div'); precio.className = 'precio'; precio.textContent = fmt(p.precio);
+
+    const a = document.createElement('a');
+    a.className = 'btn btn-ghost';
+    a.target = '_blank';
+    a.rel = 'noopener';
+    a.href = `https://wa.me/${WA}?text=${encodeURIComponent('Hola, quiero consultar por ' + p.nombre + ' (' + fmt(p.precio) + ')')}`;
+    a.textContent = 'Consultar por WhatsApp';
+
+    card.append(thumb, cat, h, precio, a);
+    tiendaGrid.appendChild(card);
+    observe(card, i);
+  });
+
+  // ---------- Acceso a alumnos ----------
+  let session = sessionStorage.getItem('shogun_admin') === '1';
+
+  function setLocked(locked) {
+    $('lockView').classList.toggle('hidden', !locked);
+    $('adminView').classList.toggle('hidden', locked);
+  }
+
+  $('unlockBtn').addEventListener('click', tryUnlock);
+  $('adminPass').addEventListener('keydown', (e) => { if (e.key === 'Enter') tryUnlock(); });
+  function tryUnlock() {
+    if ($('adminPass').value === ADMIN_PASSWORD) {
+      session = true;
+      sessionStorage.setItem('shogun_admin', '1');
+      $('adminPass').value = '';
+      $('lockErr').textContent = '';
+      setLocked(false);
+      renderAll();
+    } else {
+      $('lockErr').textContent = 'Contraseña incorrecta.';
+    }
+  }
+  $('lockBtn').addEventListener('click', () => {
+    session = false;
+    sessionStorage.removeItem('shogun_admin');
+    setLocked(true);
+  });
+
+  // ---------- Alumnos ----------
+  let alumnos = JSON.parse(localStorage.getItem('shogun_alumnos') || 'null') || [
+    { id: newId(), nombre: 'Ejemplo Al Día', telefono: '', actividades: ['MMA'], ultimoPago: MES_ACTUAL },
+    { id: newId(), nombre: 'Ejemplo Con Deuda', telefono: '', actividades: ['Boxeo', 'Jiu Jitsu'], ultimoPago: '2026-09' }
+  ];
+  let editingId = null;
+
+  function saveAlumnos() {
+    localStorage.setItem('shogun_alumnos', JSON.stringify(alumnos));
+  }
+
+  function estaAlDia(a) {
+    return a.ultimoPago >= MES_ACTUAL;
+  }
+
+  const sActs = $('sActs');
+  ACTIVIDADES.forEach(a => {
+    const lab = document.createElement('label');
+    const cb = document.createElement('input');
+    cb.type = 'checkbox'; cb.value = a.nombre; cb.addEventListener('change', updateCuota);
+    lab.append(cb, document.createTextNode(a.nombre));
+    sActs.appendChild(lab);
+  });
+
+  function selectedActs() {
+    return [...sActs.querySelectorAll('input:checked')].map(c => c.value);
+  }
+  function updateCuota() {
+    const acts = selectedActs();
+    $('sCuota').value = acts.length ? fmt(calcCuota(acts)) : '';
+  }
+
+  function resetForm() {
+    $('studentForm').reset();
+    sActs.querySelectorAll('input').forEach(c => c.checked = false);
+    editingId = null;
+    $('formTitle').textContent = 'Nuevo alumno';
+    $('saveBtn').textContent = 'Guardar alumno';
+    $('cancelBtn').classList.add('hidden');
+    $('formErr').textContent = '';
+    updateCuota();
+  }
+  $('cancelBtn').addEventListener('click', resetForm);
+
+  $('studentForm').addEventListener('submit', (e) => {
+    e.preventDefault();
+    const nombre = $('sNombre').value.trim();
+    const acts = selectedActs();
+    if (!nombre) { $('formErr').textContent = 'Ingresá el nombre del alumno.'; return; }
+    if (acts.length === 0) { $('formErr').textContent = 'Elegí al menos una actividad.'; return; }
+
+    const data = {
+      nombre,
+      telefono: $('sTel').value.trim(),
+      actividades: acts,
+      ultimoPago: $('sUltimo').value
+    };
+    if (editingId) {
+      alumnos = alumnos.map(a => a.id === editingId ? { ...a, ...data } : a);
+    } else {
+      alumnos.push({ id: newId(), ...data });
+    }
+    saveAlumnos();
+    resetForm();
+    renderAll();
+  });
+
+  function startEdit(id) {
+    const a = alumnos.find(x => x.id === id);
+    if (!a) return;
+    editingId = id;
+    $('sNombre').value = a.nombre;
+    $('sTel').value = a.telefono || '';
+    $('sUltimo').value = a.ultimoPago || '';
+    sActs.querySelectorAll('input').forEach(c => c.checked = a.actividades.includes(c.value));
+    $('formTitle').textContent = 'Editar alumno';
+    $('saveBtn').textContent = 'Actualizar alumno';
+    $('cancelBtn').classList.remove('hidden');
+    updateCuota();
+    $('sNombre').focus();
+    $('alumnos').scrollIntoView({ behavior: 'smooth' });
+  }
+
+  function marcarPagado(id) {
+    const hoyLocal = new Date();
+    const fechaHoy = `${hoyLocal.getFullYear()}-${String(hoyLocal.getMonth() + 1).padStart(2, '0')}-${String(hoyLocal.getDate()).padStart(2, '0')}`;
+    alumnos = alumnos.map(a => a.id === id ? { ...a, ultimoPago: fechaHoy } : a);
+    saveAlumnos();
+    renderAll();
+  }
+
+  function eliminar(id) {
+    const a = alumnos.find(x => x.id === id);
+    if (!a || !confirm(`¿Eliminar a ${a.nombre}?`)) return;
+    alumnos = alumnos.filter(x => x.id !== id);
+    if (editingId === id) resetForm();
+    saveAlumnos();
+    renderAll();
+  }
+
+  function btn(text, cls, onClick) {
+    const b = document.createElement('button');
+    b.type = 'button'; b.className = cls; b.textContent = text;
+    b.addEventListener('click', onClick);
+    return b;
+  }
+
+  function renderAll() {
+    if (!session) return;
+    const filtro = $('filtroEstado').value;
+    const aldia = alumnos.filter(estaAlDia);
+    const deuda = alumnos.filter(a => !estaAlDia(a));
+    const cobrado = aldia.reduce((s, a) => s + calcCuota(a.actividades), 0);
+
+    $('stTotal').textContent = alumnos.length;
+    $('stOk').textContent = aldia.length;
+    $('stDebt').textContent = deuda.length;
+    $('stCobrado').textContent = fmt(cobrado);
+
+    const body = $('studentsBody');
+    body.replaceChildren();
+    const lista = alumnos
+      .filter(a => filtro === 'todos' || (filtro === 'aldia' ? estaAlDia(a) : !estaAlDia(a)))
+      .sort((a, b) => a.nombre.localeCompare(b.nombre, 'es'));
+
+    if (lista.length === 0) {
+      const tr = document.createElement('tr');
+      const td = document.createElement('td');
+      td.colSpan = 6; td.className = 'muted'; td.style.textAlign = 'center';
+      td.textContent = alumnos.length ? 'No hay alumnos con este filtro.' : 'Todavía no hay alumnos cargados.';
+      tr.appendChild(td); body.appendChild(tr);
+    }
+
+    lista.forEach(a => {
+      const tr = document.createElement('tr');
+      const tdNombre = document.createElement('td');
+      tdNombre.textContent = a.nombre;
+      if (a.telefono) {
+        const small = document.createElement('div');
+        small.className = 'muted'; small.textContent = a.telefono;
+        tdNombre.appendChild(small);
+      }
+      const tdActs = document.createElement('td'); tdActs.textContent = a.actividades.join(', ');
+      const tdCuota = document.createElement('td'); tdCuota.textContent = fmt(calcCuota(a.actividades));
+      const tdUlt = document.createElement('td'); tdUlt.textContent = fechaPagoLegible(a.ultimoPago);
+
+      const tdEstado = document.createElement('td');
+      const badge = document.createElement('span');
+      const ok = estaAlDia(a);
+      badge.className = 'badge ' + (ok ? 'ok' : 'debt');
+      badge.textContent = ok ? 'Al día' : 'Debe ' + mesLegible(MES_ACTUAL);
+      tdEstado.appendChild(badge);
+
+      const tdAcc = document.createElement('td');
+      tdAcc.className = 'acts';
+      if (!ok) tdAcc.appendChild(btn('Marcar pagado', 'b-pay', () => marcarPagado(a.id)));
+      tdAcc.appendChild(btn('Editar', 'b-edit', () => startEdit(a.id)));
+      tdAcc.appendChild(btn('Eliminar', 'b-del', () => eliminar(a.id)));
+
+      tr.append(tdNombre, tdActs, tdCuota, tdUlt, tdEstado, tdAcc);
+      body.appendChild(tr);
+    });
+
+    saveAlumnos();
+  }
+
+  $('filtroEstado').addEventListener('change', renderAll);
+
+  // ---------- Inicio ----------
+  updateCuota();
+  setLocked(!session);
+  renderAll();
+</script>
+</body>
+</html>
