@@ -105,22 +105,10 @@
   .card .price small{font-size:.8rem;color:var(--mut);font-weight:400}
   .bar{width:36px;height:4px;background:var(--red);border-radius:2px;margin-bottom:14px}
 
-  /* TIENDA (íconos individuales por producto) */
-  .product .thumb{
-    height:150px;
-    display:grid;
-    place-items:center;
-    border-radius:12px;
-    margin-bottom:16px;
-    background:radial-gradient(circle at center,rgba(214,31,38,.12),#070707 75%);
-    border:1px solid #2b2b2b;
-    overflow:hidden;
-  }
-  .product .thumb svg{width:92px;height:92px;transition:transform .4s var(--ease)}
-  @media(hover:hover) and (pointer:fine){.product:hover .thumb svg{transform:scale(1.1)}}
+  /* TIENDA */
   .product .cat{font-size:.75rem;letter-spacing:1.5px;text-transform:uppercase;color:var(--mut)}
-  .product h3{font-size:1.05rem;margin:4px 0 6px}
-  .product .precio{font-size:1.5rem;font-weight:800;color:#fff;margin:8px 0 14px}
+  .product h3{font-size:1.1rem;margin:6px 0 8px}
+  .product .precio{font-size:1.5rem;font-weight:800;color:#fff;margin:8px 0 16px}
   .product .btn{width:100%;text-align:center;padding:11px;font-size:.85rem}
   .tienda-note{margin-top:18px;color:var(--mut);font-size:.85rem}
 
@@ -456,23 +444,13 @@
     { nombre: 'Funcional FCT', desc: 'Lun a vie · preparación física', precio: 45000 }
   ];
 
-  // Íconos individuales por producto
-  const ICONOS = {
-    guanteMMA: '<svg viewBox="0 0 120 120"><path d="M42 24c0-6 5-10 11-10h14c8 0 13 5 13 13v20c4-2 9-1 11 3 2 4 1 8-2 11l-3 3c3 1 5 4 5 8v12c0 22-12 36-32 36-14 0-22-8-24-20l-4-24c-1-6 2-11 7-12l4-1z" fill="#d61f26"/><rect x="28" y="84" width="48" height="14" rx="4" fill="#1a1a1a" stroke="#444" stroke-width="2"/><path d="M50 40v22M62 38v24" stroke="#7f1d1d" stroke-width="3" stroke-linecap="round"/></svg>',
-    guanteBoxeo: '<svg viewBox="0 0 120 120"><path d="M30 60c0-24 18-40 40-40s30 14 30 34v18c0 20-14 34-34 34H52c-12 0-22-10-22-24z" fill="#d61f26"/><path d="M34 62c10 6 26 6 40 0" stroke="#fff" stroke-opacity=".5" stroke-width="3" fill="none" stroke-linecap="round"/><rect x="28" y="92" width="50" height="16" rx="5" fill="#1a1a1a" stroke="#444" stroke-width="2"/></svg>',
-    tibialRigido: '<svg viewBox="0 0 120 120"><path d="M40 14h40c4 0 6 3 6 7l4 80c0 6-4 9-8 9H38c-4 0-8-3-8-9l4-80c0-4 2-7 6-7z" fill="#d61f26"/><path d="M52 24v72M68 24v72" stroke="#7f1d1d" stroke-width="3"/><path d="M46 30h28" stroke="#fff" stroke-opacity=".4" stroke-width="3" stroke-linecap="round"/></svg>',
-    tibialMedia: '<svg viewBox="0 0 120 120"><path d="M40 30h40c4 0 6 3 6 7l2 44c0 5-3 8-7 8H39c-4 0-7-3-7-8l2-44c0-4 2-7 6-7z" fill="#d61f26"/><rect x="34" y="58" width="52" height="6" rx="3" fill="#1a1a1a"/><rect x="34" y="78" width="52" height="6" rx="3" fill="#1a1a1a"/><path d="M46 36h28" stroke="#fff" stroke-opacity=".4" stroke-width="3" stroke-linecap="round"/></svg>',
-    bucal: '<svg viewBox="0 0 120 120"><path d="M22 56c0-16 14-26 38-26s38 10 38 26c0 22-14 30-22 30-6 0-10-6-16-6s-10 6-16 6c-8 0-22-8-22-30z" fill="#d61f26"/><path d="M36 50c8 6 20 6 28 0" stroke="#fff" stroke-opacity=".45" stroke-width="3" fill="none" stroke-linecap="round"/></svg>',
-    vendas: '<svg viewBox="0 0 120 120"><circle cx="58" cy="60" r="34" fill="#d61f26"/><circle cx="58" cy="60" r="14" fill="#0a0a0a"/><path d="M86 72c10 4 16 14 14 26" stroke="#d61f26" stroke-width="10" fill="none" stroke-linecap="round"/><path d="M30 50h56M30 70h56" stroke="#7f1d1d" stroke-width="3" opacity=".6"/></svg>'
-  };
-
   const TIENDA = [
-    { nombre: 'Guantes de MMA', cat: 'Guantes', precio: 55000, icono: 'guanteMMA' },
-    { nombre: 'Guantes de boxeo', cat: 'Guantes', precio: 55000, icono: 'guanteBoxeo' },
-    { nombre: 'Tibiales rígidos', cat: 'Protección', precio: 70000, icono: 'tibialRigido' },
-    { nombre: 'Tibiales media', cat: 'Protección', precio: 35000, icono: 'tibialMedia' },
-    { nombre: 'Bucales', cat: 'Protección', precio: 10000, icono: 'bucal' },
-    { nombre: 'Vendas', cat: 'Accesorios', precio: 10000, icono: 'vendas' }
+    { nombre: 'Guantes de MMA', cat: 'Guantes', precio: 55000 },
+    { nombre: 'Guantes de boxeo', cat: 'Guantes', precio: 55000 },
+    { nombre: 'Tibiales rígidos', cat: 'Protección', precio: 70000 },
+    { nombre: 'Tibiales media', cat: 'Protección', precio: 35000 },
+    { nombre: 'Bucales', cat: 'Protección', precio: 10000 },
+    { nombre: 'Vendas', cat: 'Accesorios', precio: 10000 }
   ];
 
   // ---------- Utilidades ----------
@@ -564,10 +542,7 @@
     const card = document.createElement('div');
     card.className = 'card product';
 
-    const thumb = document.createElement('div');
-    thumb.className = 'thumb';
-    thumb.innerHTML = ICONOS[p.icono] || '';
-
+    const bar = document.createElement('div'); bar.className = 'bar';
     const cat = document.createElement('div'); cat.className = 'cat'; cat.textContent = p.cat;
     const h = document.createElement('h3'); h.textContent = p.nombre;
     const precio = document.createElement('div'); precio.className = 'precio'; precio.textContent = fmt(p.precio);
@@ -579,7 +554,7 @@
     a.href = `https://wa.me/${WA}?text=${encodeURIComponent('Hola, quiero consultar por ' + p.nombre + ' (' + fmt(p.precio) + ')')}`;
     a.textContent = 'Consultar por WhatsApp';
 
-    card.append(thumb, cat, h, precio, a);
+    card.append(bar, cat, h, precio, a);
     tiendaGrid.appendChild(card);
     observe(card, i);
   });
