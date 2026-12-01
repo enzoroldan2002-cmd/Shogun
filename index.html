@@ -355,8 +355,8 @@
 <!-- ALUMNOS (privado) -->
 <section id="alumnos">
   <div class="wrap">
-    <h2>Alumnos</h2>
-    <p class="sub">Estado de cuotas del mes en curso.</p>
+    <h2>Administración</h2>
+    <p class="sub">Gestión de alumnos y control de Sparring.</p>
 
     <div id="lockView" class="lock-card">
       <label for="adminPass">Contraseña de administración</label>
@@ -366,6 +366,48 @@
     </div>
 
     <div id="adminView" class="hidden">
+      <!-- CONTROL DE SPARRING -->
+      <div class="panel" style="border-color:var(--red)">
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;margin-bottom:16px">
+          <div>
+            <h3 style="color:var(--red)">Control de Sparring (Sábados)</h3>
+            <div id="sparringFechaInfo" class="muted" style="margin-top:4px">Sesión actual no iniciada.</div>
+          </div>
+          <button type="button" id="resetSparringBtn" class="btn btn-ghost" style="border-color:#5a1012;color:#f87171">Iniciar nuevo sábado</button>
+        </div>
+
+        <form id="sparringForm" style="margin-bottom:20px">
+          <div class="fgrid">
+            <div>
+              <label for="spNombre">Nombre del asistente</label>
+              <input type="text" id="spNombre" required placeholder="Ej. Juan Perez">
+            </div>
+            <div>
+              <label for="spTipo">Categoría / Tarifa</label>
+              <select id="spTipo">
+                <option value="alumno">Alumno ($3.000)</option>
+                <option value="externo">No alumno ($10.000)</option>
+                <option value="otra_sede">Otra sede Shogun ($5.000)</option>
+              </select>
+            </div>
+          </div>
+          <button type="submit" class="btn btn-red" style="margin-top:12px">Registrar asistencia</button>
+        </form>
+
+        <div class="stats" style="grid-template-columns:repeat(2,1fr);margin-bottom:16px">
+          <div class="stat"><div class="l">Asistentes hoy</div><div class="v" id="spTotal">0</div></div>
+          <div class="stat"><div class="l">Recaudado hoy</div><div class="v ok" id="spTotalRecaudado">$0</div></div>
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Asistente</th><th>Categoría</th><th>Monto</th><th>Acción</th></tr></thead>
+            <tbody id="sparringBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- GESTIÓN DE ALUMNOS -->
       <div class="stats">
         <div class="stat"><div class="l">Alumnos</div><div class="v" id="stTotal">0</div></div>
         <div class="stat"><div class="l">Al día</div><div class="v ok" id="stOk">0</div></div>
@@ -465,6 +507,12 @@
     { nombre: 'Bucales', cat: 'Protección', precio: 10000, img: 'bucales.jpg' },
     { nombre: 'Vendas', cat: 'Accesorios', precio: 10000, img: 'vendas.jpg' }
   ];
+
+  const TARIFA_SPARRING = {
+    alumno: { label: 'Alumno Shogun', precio: 3000 },
+    externo: { label: 'No alumno / Invitado', precio: 10000 },
+    otra_sede: { label: 'Otra sede Shogun', precio: 5000 }
+  };
 
   // ---------- Utilidades ----------
   const $ = (id) => document.getElementById(id);
@@ -606,6 +654,82 @@
     setLocked(true);
   });
 
+  // ---------- Control de Sparring ----------
+  let sparringState = JSON.parse(localStorage.getItem('shogun_sparring') || 'null') || { diaId: null, fechaTexto: '', asistentes: [] };
+
+  function saveSparring() {
+    localStorage.setItem('shogun_sparring', JSON.stringify(sparringState));
+  }
+
+  function renderSparring() {
+    if (!session) return;
+    const info = $('sparringFechaInfo');
+    const body = $('sparringBody');
+    body.replaceChildren();
+
+    if (!sparringState.diaId) {
+      info.textContent = 'Sesión de sábado no iniciada.';
+      $('spTotal').textContent = '0';
+      $('spTotalRecaudado').textContent = '$0';
+      return;
+    }
+
+    info.textContent = 'Sesión activa: Sábado ' + sparringState.fechaTexto;
+    const totalMonto = sparringState.asistentes.reduce((s, x) => s + (TARIFA_SPARRING[x.tipo]?.precio || 0), 0);
+    $('spTotal').textContent = sparringState.asistentes.length;
+    $('spTotalRecaudado').textContent = fmt(totalMonto);
+
+    if (sparringState.asistentes.length === 0) {
+      const tr = document.createElement('tr');
+      const td = document.createElement('td'); td.colSpan = 4; td.className = 'muted'; td.style.textAlign = 'center';
+      td.textContent = 'No hay asistentes registrados para este sábado.';
+      tr.appendChild(td); body.appendChild(tr);
+      return;
+    }
+
+    sparringState.asistentes.forEach((x) => {
+      const tr = document.createElement('tr');
+      const tdNom = document.createElement('td'); tdNom.textContent = x.nombre;
+      const tdTipo = document.createElement('td'); tdTipo.textContent = TARIFA_SPARRING[x.tipo]?.label || '';
+      const tdMonto = document.createElement('td'); tdMonto.textContent = fmt(TARIFA_SPARRING[x.tipo]?.precio || 0);
+      const tdAcc = document.createElement('td'); tdAcc.className = 'acts';
+      const delB = btn('Eliminar', 'b-del', () => {
+        sparringState.asistentes = sparringState.asistentes.filter(item => item.id !== x.id);
+        saveSparring();
+        renderSparring();
+      });
+      tdAcc.appendChild(delB);
+      tr.append(tdNom, tdTipo, tdMonto, tdAcc);
+      body.appendChild(tr);
+    });
+  }
+
+  $('resetSparringBtn').addEventListener('click', () => {
+    if (!confirm('¿Iniciar nueva sesión de Sparring para este sábado? Se borrarán los registros del sábado anterior.')) return;
+    const ahora = new Date();
+    const fechaStr = `${ahora.getDate().toString().padStart(2,'0')}/${(ahora.getMonth()+1).toString().padStart(2,'0')}/${ahora.getFullYear()}`;
+    const idSess = `sab_${ahora.getFullYear()}_${ahora.getWeek ? ahora.getWeek() : ahora.getDate() + '_' + ahora.getMonth()}`;
+    sparringState = { diaId: idSess, fechaTexto: fechaStr, asistentes: [] };
+    saveSparring();
+    renderSparring();
+  });
+
+  $('sparringForm').addEventListener('submit', (e) => {
+    e.preventDefault();
+    if (!sparringState.diaId) {
+      alert('Primero hacé clic en "Iniciar nuevo sábado".');
+      return;
+    }
+    const nombre = $('spNombre').value.trim();
+    const tipo = $('spTipo').value;
+    if (!nombre) return;
+    sparringState.asistentes.push({ id: newId(), nombre, tipo });
+    saveSparring();
+    renderSparring();
+    $('spNombre').value = '';
+    $('spNombre').focus();
+  });
+
   // ---------- Alumnos ----------
   let alumnos = JSON.parse(localStorage.getItem('shogun_alumnos') || 'null') || [
     { id: newId(), nombre: 'Ejemplo Al Día', telefono: '', actividades: ['MMA'], ultimoPago: MES_ACTUAL },
@@ -715,6 +839,7 @@
 
   function renderAll() {
     if (!session) return;
+    renderSparring();
     const filtro = $('filtroEstado').value;
     const aldia = alumnos.filter(estaAlDia);
     const deuda = alumnos.filter(a => !estaAlDia(a));
