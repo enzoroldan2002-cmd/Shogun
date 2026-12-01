@@ -67,6 +67,25 @@
   @media(hover:hover) and (pointer:fine){.btn-ghost:hover{border-color:var(--red);color:var(--red)}}
   .motto{margin-top:40px;color:#777;font-style:italic;font-size:.9rem}
 
+  /* QUIÉNES SOMOS (adaptado para móvil) */
+  .about-box{
+    max-width:760px;
+    margin:0 auto;
+    padding:24px 20px;
+    border-radius:16px;
+    border:1px solid var(--line);
+    background:var(--card);
+    backdrop-filter:blur(6px);
+    -webkit-backdrop-filter:blur(6px);
+    text-align:center;
+  }
+  .about-box h2{font-size:clamp(1.45rem,6vw,2rem);margin-bottom:10px}
+  .about-box p{margin:0;color:var(--txt);font-size:clamp(.95rem,3.8vw,1.05rem);line-height:1.6}
+  @media(max-width:480px){
+    section{padding:52px 0}
+    .about-box{padding:20px 16px;border-radius:14px}
+  }
+
   /* REVEAL (aparición suave al hacer scroll; sin JS el contenido queda visible) */
   html.js .reveal{opacity:0;transform:translateY(14px);transition:opacity .5s var(--ease),transform .5s var(--ease),border-color .25s ease-out}
   html.js .reveal.in{opacity:1;transform:none}
@@ -123,7 +142,7 @@
   .fgrid{display:grid;gap:12px;grid-template-columns:1fr}
   @media(min-width:640px){.fgrid{grid-template-columns:1fr 1fr}}
   label{display:block;font-size:.85rem;color:var(--mut);margin-bottom:4px}
-  input[type=text],input[type=tel],input[type=password],input[type=month],select{width:100%;padding:10px 12px;border-radius:8px;border:1px solid #333;background:#0a0a0a;color:var(--txt);font:inherit;transition:border-color .2s}
+  input[type=text],input[type=tel],input[type=password],input[type=month],input[type=date],select{width:100%;padding:10px 12px;border-radius:8px;border:1px solid #333;background:#0a0a0a;color:var(--txt);font:inherit;transition:border-color .2s}
   input:focus,select:focus{outline:none;border-color:var(--red)}
   .checks{display:flex;flex-wrap:wrap;gap:8px}
   .checks label{display:flex;align-items:center;gap:6px;background:#0a0a0a;border:1px solid #333;padding:7px 10px;border-radius:8px;color:var(--txt);font-size:.85rem;margin:0;cursor:pointer}
@@ -164,6 +183,7 @@
     <div class="brand">SHOGUN <span>MMA</span></div>
     <div class="links">
       <a href="#inicio">Inicio</a>
+      <a href="#quienes-somos">Quiénes somos</a>
       <a href="#clases">Clases</a>
       <a href="#horarios">Horarios</a>
       <a href="#aranceles">Aranceles</a>
@@ -187,6 +207,17 @@
     <p class="motto">Fortis Fortuna Adiuvat</p>
   </div>
 </header>
+
+<!-- QUIÉNES SOMOS -->
+<section id="quienes-somos">
+  <div class="wrap">
+    <div class="about-box reveal">
+      <div class="bar" style="margin:0 auto 14px"></div>
+      <h2>Quiénes somos</h2>
+      <p>Somos Shogun Academia.</p>
+    </div>
+  </div>
+</section>
 
 <!-- CLASES -->
 <section id="clases">
@@ -666,28 +697,32 @@
       const badge = document.createElement('span');
       const ok = estaAlDia(a);
       badge.className = 'badge ' + (ok ? 'ok' : 'debt');
-      badge.textContent = ok ? 'Al día' : 'Debe ' + mesLegible(MES_ACTUAL);
+      badge.textContent = ok ? 'Al día' : 'Con deuda';
       tdEstado.appendChild(badge);
 
       const tdAcc = document.createElement('td');
       tdAcc.className = 'acts';
-      if (!ok) tdAcc.appendChild(btn('Marcar pagado', 'b-pay', () => marcarPagado(a.id)));
-      tdAcc.appendChild(btn('Editar', 'b-edit', () => startEdit(a.id)));
-      tdAcc.appendChild(btn('Eliminar', 'b-del', () => eliminar(a.id)));
+      if (!ok) {
+        tdAcc.appendChild(btn('Marcar pagado', 'b-pay', () => marcarPagado(a.id)));
+      }
+      tdAcc.append(
+        btn('Editar', 'b-edit', () => startEdit(a.id)),
+        btn('Eliminar', 'b-del', () => eliminar(a.id))
+      );
 
       tr.append(tdNombre, tdActs, tdCuota, tdUlt, tdEstado, tdAcc);
       body.appendChild(tr);
     });
-
-    saveAlumnos();
   }
 
   $('filtroEstado').addEventListener('change', renderAll);
 
-  // ---------- Inicio ----------
-  updateCuota();
+  // Activar reveal en elementos estáticos
+  document.querySelectorAll('.reveal').forEach((el, i) => observe(el, i));
+
+  // Inicializar estado de bloqueo
   setLocked(!session);
-  renderAll();
+  if (session) renderAll();
 </script>
 </body>
 </html>
