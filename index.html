@@ -882,7 +882,7 @@
         if (dbId) {
           await _supabase
             .from('alumnos')
-            .update({ nombre, ultimoPago, telefono })
+            .update({ 'Nombre': nombre, 'Ultimo pago': ultimoPago || null })
             .eq('id', dbId);
         }
       }
@@ -890,7 +890,7 @@
       const nuevo = { id: newId(), nombre, telefono, acts, cuota, ultimoPago, dbId: null };
       const { data, error } = await _supabase
         .from('alumnos')
-        .insert([{ nombre, ultimoPago: ultimoPago || null, telefono: telefono || null }])
+        .insert([{ 'Nombre': nombre, 'Ultimo pago': ultimoPago || null }])
         .select()
         .single();
       if (!error && data) {
@@ -978,7 +978,7 @@
         saveStudentsLocal();
         renderStudents();
         if (st.dbId) {
-          await _supabase.from('alumnos').update({ ultimoPago: st.ultimoPago }).eq('id', st.dbId);
+          await _supabase.from('alumnos').update({ 'Ultimo pago': st.ultimoPago }).eq('id', st.dbId);
         }
       });
 
@@ -1020,14 +1020,16 @@
     if (!error && Array.isArray(data) && data.length > 0) {
       const localesPorNombre = new Map(students.map(s => [s.nombre.trim().toLowerCase(), s]));
       students = data.map((row) => {
-        const localMatch = localesPorNombre.get((row.nombre || '').trim().toLowerCase());
+        const nombreRow = row['Nombre'] ?? row.nombre ?? '';
+        const ultimoPagoRow = row['Ultimo pago'] ?? row.ultimoPago ?? '';
+        const localMatch = localesPorNombre.get((nombreRow || '').trim().toLowerCase());
         const acts = localMatch?.acts?.length ? localMatch.acts : ['MMA'];
         return {
           id: localMatch?.id || `db_${row.id}`,
           dbId: row.id,
-          nombre: row.nombre || '',
-          telefono: row.telefono || '',
-          ultimoPago: row.ultimoPago || '',
+          nombre: nombreRow,
+          telefono: localMatch?.telefono || row.telefono || '',
+          ultimoPago: ultimoPagoRow,
           acts,
           cuota: calcCuota(acts)
         };
