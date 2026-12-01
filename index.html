@@ -4,6 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>SHOGUN MMA - Artes Marciales Mixtas</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
   *{box-sizing:border-box}
   :root{
@@ -474,6 +475,11 @@
 <script>
   document.documentElement.classList.add('js');
 
+  // ---------- Supabase ----------
+  const supabaseUrl = 'https://azdlvtxdaizozjzomupw.supabase.co';
+  const supabaseKey = 'sb_publishable_p6qAbC9Ef9ux1in8Lgg34A_rV_8zZiF';
+  const _supabase = supabase.createClient(supabaseUrl, supabaseKey);
+
   // ---------- Configuración ----------
   const ADMIN_PASSWORD = 'shogun2026';
   const DESCUENTO_EXTRA = 10000;
@@ -519,8 +525,14 @@
   const fmt = (n) => '$' + Number(n).toLocaleString('es-AR');
   const hoy = new Date();
   const MES_ACTUAL = `${hoy.getFullYear()}-${String(hoy.getMonth() + 1).padStart(2, '0')}`;
+  const HOY_ISO = `${hoy.getFullYear()}-${String(hoy.getMonth() + 1).padStart(2, '0')}-${String(hoy.getDate()).padStart(2, '0')}`;
   const MESES = ['Enero','Febrero','Marzo','Abril','Mayo','Junio','Julio','Agosto','Septiembre','Octubre','Noviembre','Diciembre'];
-  const mesLegible = (ym) => { if (!ym) return '—'; const [y, m] = ym.split('-'); return `${MESES[+m - 1]}`; };
+  const mesLegible = (ym) => {
+    if (!ym) return '—';
+    const parts = ym.split('-');
+    const mIdx = Number(parts[1]) - 1;
+    return MESES[mIdx] || ym;
+  };
   const fechaPagoLegible = (ymd) => {
     if (!ymd) return '—';
     const [y, m, d] = ymd.split('-').map(Number);
@@ -529,12 +541,20 @@
   };
   const newId = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
 
+  function btn(txt, cls, fn) {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = cls;
+    b.textContent = txt;
+    b.addEventListener('click', fn);
+    return b;
+  }
+
   function calcCuota(acts) {
     const base = acts.reduce((s, a) => s + (PRECIO[a] || 0), 0);
     return acts.length > 1 ? base - DESCUENTO_EXTRA * (acts.length - 1) : base;
   }
 
-  // Copiar CVU y abrir Mercado Pago
   function copiarCvu(notificar) {
     if (navigator.clipboard && navigator.clipboard.writeText) {
       navigator.clipboard.writeText(CVU_PROFESOR).then(() => {
@@ -654,11 +674,35 @@
     setLocked(true);
   });
 
-  // ---------- Control de Sparring ----------
+  // ---------- Control de Sparring (Supabase + localStorage) ----------
   let sparringState = JSON.parse(localStorage.getItem('shogun_sparring') || 'null') || { diaId: null, fechaTexto: '', asistentes: [] };
 
-  function saveSparring() {
+  function saveSparringLocal() {
     localStorage.setItem('shogun_sparring', JSON.stringify(sparringState));
+  }
+
+  async function cargarSparringSupabase() {
+    if (!session) return;
+    const { data, error } = await _supabase
+      .from('sparring')
+      .select('*')
+      .order('id', { ascending: true });
+
+    if (!error && Array.isArray(data) && data.length > 0) {
+      if (!sparringState.diaId) {
+        const ahora = new Date();
+        sparringState.diaId = `sab_${ahora.getFullYear()}_${ahora.getMonth() + 1}_${ahora.getDate()}`;
+        sparringState.fechaTexto = `${String(ahora.getDate()).padStart(2,'0')}/${String(ahora.getMonth()+1).padStart(2,'0')}/${ahora.getFullYear()}`;
+      }
+      sparringState.asistentes = data.map((row) => ({
+        id: row.id,
+        nombre: row.nombre || row.Nombre || '',
+        tipo: row.categoria_tarifa || row.Tipo || 'alumno',
+        monto: Number(row.monto ?? row.Monto ?? 0)
+      }));
+      saveSparringLocal();
+    }
+    renderSparring();
   }
 
   function renderSparring() {
@@ -675,7 +719,10 @@
     }
 
     info.textContent = 'Sesión activa: Sábado ' + sparringState.fechaTexto;
-    const totalMonto = sparringState.asistentes.reduce((s, x) => s + (TARIFA_SPARRING[x.tipo]?.precio || 0), 0);
+    const totalMonto = sparringState.asistentes.reduce(
+      (s, x) => s + (x.monto || TARIFA_SPARRING[x.tipo]?.precio || 0),
+      0
+    );
     $('spTotal').textContent = sparringState.asistentes.length;
     $('spTotalRecaudado').textContent = fmt(totalMonto);
 
@@ -690,13 +737,17 @@
     sparringState.asistentes.forEach((x) => {
       const tr = document.createElement('tr');
       const tdNom = document.createElement('td'); tdNom.textContent = x.nombre;
-      const tdTipo = document.createElement('td'); tdTipo.textContent = TARIFA_SPARRING[x.tipo]?.label || '';
-      const tdMonto = document.createElement('td'); tdMonto.textContent = fmt(TARIFA_SPARRING[x.tipo]?.precio || 0);
+      const tdTipo = document.createElement('td'); tdTipo.textContent = TARIFA_SPARRING[x.tipo]?.label || x.tipo || '';
+      const montoCalc = x.monto || TARIFA_SPARRING[x.tipo]?.precio || 0;
+      const tdMonto = document.createElement('td'); tdMonto.textContent = fmt(montoCalc);
       const tdAcc = document.createElement('td'); tdAcc.className = 'acts';
-      const delB = btn('Eliminar', 'b-del', () => {
+      const delB = btn('Eliminar', 'b-del', async () => {
         sparringState.asistentes = sparringState.asistentes.filter(item => item.id !== x.id);
-        saveSparring();
+        saveSparringLocal();
         renderSparring();
+        if (typeof x.id === 'number') {
+          await _supabase.from('sparring').delete().eq('id', x.id);
+        }
       });
       tdAcc.appendChild(delB);
       tr.append(tdNom, tdTipo, tdMonto, tdAcc);
@@ -704,209 +755,284 @@
     });
   }
 
-  $('resetSparringBtn').addEventListener('click', () => {
+  $('resetSparringBtn').addEventListener('click', async () => {
     if (!confirm('¿Iniciar nueva sesión de Sparring para este sábado? Se borrarán los registros del sábado anterior.')) return;
     const ahora = new Date();
     const fechaStr = `${ahora.getDate().toString().padStart(2,'0')}/${(ahora.getMonth()+1).toString().padStart(2,'0')}/${ahora.getFullYear()}`;
-    const idSess = `sab_${ahora.getFullYear()}_${ahora.getWeek ? ahora.getWeek() : ahora.getDate() + '_' + ahora.getMonth()}`;
+    const idSess = `sab_${ahora.getFullYear()}_${ahora.getMonth() + 1}_${ahora.getDate()}`;
     sparringState = { diaId: idSess, fechaTexto: fechaStr, asistentes: [] };
-    saveSparring();
+    saveSparringLocal();
     renderSparring();
+    await _supabase.from('sparring').delete().neq('id', 0);
   });
 
-  $('sparringForm').addEventListener('submit', (e) => {
+  $('sparringForm').addEventListener('submit', async (e) => {
     e.preventDefault();
     if (!sparringState.diaId) {
-      alert('Primero hacé clic en "Iniciar nuevo sábado".');
-      return;
+      const ahora = new Date();
+      sparringState.diaId = `sab_${ahora.getFullYear()}_${ahora.getMonth() + 1}_${ahora.getDate()}`;
+      sparringState.fechaTexto = `${ahora.getDate().toString().padStart(2,'0')}/${(ahora.getMonth()+1).toString().padStart(2,'0')}/${ahora.getFullYear()}`;
     }
     const nombre = $('spNombre').value.trim();
     const tipo = $('spTipo').value;
     if (!nombre) return;
-    sparringState.asistentes.push({ id: newId(), nombre, tipo });
-    saveSparring();
-    renderSparring();
+    const monto = TARIFA_SPARRING[tipo]?.precio || 0;
+
+    const { data, error } = await _supabase
+      .from('sparring')
+      .insert([{ nombre, categoria_tarifa: tipo, monto }])
+      .select()
+      .single();
+
+    if (!error && data) {
+      sparringState.asistentes.push({ id: data.id, nombre, tipo, monto });
+    } else {
+      sparringState.asistentes.push({ id: newId(), nombre, tipo, monto });
+    }
+
+    saveSparringLocal();
     $('spNombre').value = '';
-    $('spNombre').focus();
+    renderSparring();
   });
 
-  // ---------- Alumnos ----------
-  let alumnos = JSON.parse(localStorage.getItem('shogun_alumnos') || 'null') || [
-    { id: newId(), nombre: 'Ejemplo Al Día', telefono: '', actividades: ['MMA'], ultimoPago: MES_ACTUAL },
-    { id: newId(), nombre: 'Ejemplo Con Deuda', telefono: '', actividades: ['Boxeo', 'Luta Livre'], ultimoPago: '2026-09' }
-  ];
+  // ---------- Gestión de Alumnos ----------
+  const sActsBox = $('sActs');
+  ACTIVIDADES.forEach((a) => {
+    const lbl = document.createElement('label');
+    const cb = document.createElement('input');
+    cb.type = 'checkbox';
+    cb.value = a.nombre;
+    cb.addEventListener('change', updateCuotaPreview);
+    lbl.append(cb, document.createTextNode(`${a.nombre} (${fmt(a.precio)})`));
+    sActsBox.appendChild(lbl);
+  });
+
+  function getSelectedActs() {
+    return Array.from(sActsBox.querySelectorAll('input[type=checkbox]:checked')).map(c => c.value);
+  }
+
+  function setSelectedActs(list = []) {
+    const set = new Set(list);
+    sActsBox.querySelectorAll('input[type=checkbox]').forEach(cb => { cb.checked = set.has(cb.value); });
+    updateCuotaPreview();
+  }
+
+  function updateCuotaPreview() {
+    $('sCuota').value = fmt(calcCuota(getSelectedActs()));
+  }
+  updateCuotaPreview();
+
+  let students = JSON.parse(localStorage.getItem('shogun_students') || '[]');
   let editingId = null;
 
-  function saveAlumnos() {
-    localStorage.setItem('shogun_alumnos', JSON.stringify(alumnos));
+  function saveStudentsLocal() {
+    localStorage.setItem('shogun_students', JSON.stringify(students));
   }
 
-  function estaAlDia(a) {
-    return a.ultimoPago >= MES_ACTUAL;
+  function estaAlDia(st) {
+    if (!st.ultimoPago) return false;
+    return st.ultimoPago.slice(0, 7) === MES_ACTUAL;
   }
 
-  const sActs = $('sActs');
-  ACTIVIDADES.forEach(a => {
-    const lab = document.createElement('label');
-    const cb = document.createElement('input');
-    cb.type = 'checkbox'; cb.value = a.nombre; cb.addEventListener('change', updateCuota);
-    lab.append(cb, document.createTextNode(a.nombre));
-    sActs.appendChild(lab);
-  });
-
-  function selectedActs() {
-    return [...sActs.querySelectorAll('input:checked')].map(c => c.value);
-  }
-  function updateCuota() {
-    const acts = selectedActs();
-    $('sCuota').value = acts.length ? fmt(calcCuota(acts)) : '';
-  }
-
-  function resetForm() {
-    $('studentForm').reset();
-    sActs.querySelectorAll('input').forEach(c => c.checked = false);
+  function resetStudentForm() {
     editingId = null;
     $('formTitle').textContent = 'Nuevo alumno';
     $('saveBtn').textContent = 'Guardar alumno';
     $('cancelBtn').classList.add('hidden');
+    $('studentForm').reset();
+    $('sUltimo').value = HOY_ISO;
+    setSelectedActs([]);
     $('formErr').textContent = '';
-    updateCuota();
   }
-  $('cancelBtn').addEventListener('click', resetForm);
+  $('sUltimo').value = HOY_ISO;
 
-  $('studentForm').addEventListener('submit', (e) => {
+  $('cancelBtn').addEventListener('click', resetStudentForm);
+
+  $('studentForm').addEventListener('submit', async (e) => {
     e.preventDefault();
     const nombre = $('sNombre').value.trim();
-    const acts = selectedActs();
-    if (!nombre) { $('formErr').textContent = 'Ingresá el nombre del alumno.'; return; }
-    if (acts.length === 0) { $('formErr').textContent = 'Elegí al menos una actividad.'; return; }
+    const telefono = $('sTel').value.trim();
+    const acts = getSelectedActs();
+    const ultimoPago = $('sUltimo').value || '';
 
-    const data = {
-      nombre,
-      telefono: $('sTel').value.trim(),
-      actividades: acts,
-      ultimoPago: $('sUltimo').value
-    };
+    if (!nombre) { $('formErr').textContent = 'Ingresá el nombre del alumno.'; return; }
+    if (!acts.length) { $('formErr').textContent = 'Seleccioná al menos una actividad.'; return; }
+    $('formErr').textContent = '';
+
+    const cuota = calcCuota(acts);
+
     if (editingId) {
-      alumnos = alumnos.map(a => a.id === editingId ? { ...a, ...data } : a);
+      const idx = students.findIndex(x => x.id === editingId);
+      if (idx !== -1) {
+        students[idx] = { ...students[idx], nombre, telefono, acts, cuota, ultimoPago };
+        const dbId = students[idx].dbId;
+        if (dbId) {
+          await _supabase
+            .from('alumnos')
+            .update({ nombre, ultimoPago, telefono })
+            .eq('id', dbId);
+        }
+      }
     } else {
-      alumnos.push({ id: newId(), ...data });
+      const nuevo = { id: newId(), nombre, telefono, acts, cuota, ultimoPago, dbId: null };
+      const { data, error } = await _supabase
+        .from('alumnos')
+        .insert([{ nombre, ultimoPago: ultimoPago || null, telefono: telefono || null }])
+        .select()
+        .single();
+      if (!error && data) {
+        nuevo.dbId = data.id;
+      }
+      students.push(nuevo);
     }
-    saveAlumnos();
-    resetForm();
-    renderAll();
+
+    saveStudentsLocal();
+    resetStudentForm();
+    renderStudents();
   });
 
-  function startEdit(id) {
-    const a = alumnos.find(x => x.id === id);
-    if (!a) return;
-    editingId = id;
-    $('sNombre').value = a.nombre;
-    $('sTel').value = a.telefono || '';
-    $('sUltimo').value = a.ultimoPago || '';
-    sActs.querySelectorAll('input').forEach(c => c.checked = a.actividades.includes(c.value));
-    $('formTitle').textContent = 'Editar alumno';
-    $('saveBtn').textContent = 'Actualizar alumno';
-    $('cancelBtn').classList.remove('hidden');
-    updateCuota();
-    $('sNombre').focus();
-    $('alumnos').scrollIntoView({ behavior: 'smooth' });
-  }
+  $('filtroEstado').addEventListener('change', renderStudents);
 
-  function marcarPagado(id) {
-    const hoyLocal = new Date();
-    const fechaHoy = `${hoyLocal.getFullYear()}-${String(hoyLocal.getMonth() + 1).padStart(2, '0')}-${String(hoyLocal.getDate()).padStart(2, '0')}`;
-    alumnos = alumnos.map(a => a.id === id ? { ...a, ultimoPago: fechaHoy } : a);
-    saveAlumnos();
-    renderAll();
-  }
-
-  function eliminar(id) {
-    const a = alumnos.find(x => x.id === id);
-    if (!a || !confirm(`¿Eliminar a ${a.nombre}?`)) return;
-    alumnos = alumnos.filter(x => x.id !== id);
-    if (editingId === id) resetForm();
-    saveAlumnos();
-    renderAll();
-  }
-
-  function btn(text, cls, onClick) {
-    const b = document.createElement('button');
-    b.type = 'button'; b.className = cls; b.textContent = text;
-    b.addEventListener('click', onClick);
-    return b;
-  }
-
-  function renderAll() {
+  function renderStudents() {
     if (!session) return;
-    renderSparring();
-    const filtro = $('filtroEstado').value;
-    const aldia = alumnos.filter(estaAlDia);
-    const deuda = alumnos.filter(a => !estaAlDia(a));
-    const cobrado = aldia.reduce((s, a) => s + calcCuota(a.actividades), 0);
+    const total = students.length;
+    const okCount = students.filter(estaAlDia).length;
+    const debtCount = total - okCount;
+    const cobradoMes = students.filter(estaAlDia).reduce((s, x) => s + (x.cuota || calcCuota(x.acts || [])), 0);
 
-    $('stTotal').textContent = alumnos.length;
-    $('stOk').textContent = aldia.length;
-    $('stDebt').textContent = deuda.length;
-    $('stCobrado').textContent = fmt(cobrado);
+    $('stTotal').textContent = total;
+    $('stOk').textContent = okCount;
+    $('stDebt').textContent = debtCount;
+    $('stCobrado').textContent = fmt(cobradoMes);
+
+    const filtro = $('filtroEstado').value;
+    const list = students.filter((st) => {
+      if (filtro === 'aldia') return estaAlDia(st);
+      if (filtro === 'deuda') return !estaAlDia(st);
+      return true;
+    });
 
     const body = $('studentsBody');
     body.replaceChildren();
-    const lista = alumnos
-      .filter(a => filtro === 'todos' || (filtro === 'aldia' ? estaAlDia(a) : !estaAlDia(a)))
-      .sort((a, b) => a.nombre.localeCompare(b.nombre, 'es'));
 
-    if (lista.length === 0) {
+    if (!list.length) {
       const tr = document.createElement('tr');
       const td = document.createElement('td');
-      td.colSpan = 6; td.className = 'muted'; td.style.textAlign = 'center';
-      td.textContent = alumnos.length ? 'No hay alumnos con este filtro.' : 'Todavía no hay alumnos cargados.';
-      tr.appendChild(td); body.appendChild(tr);
+      td.colSpan = 6;
+      td.className = 'muted';
+      td.style.textAlign = 'center';
+      td.textContent = 'No hay alumnos para mostrar.';
+      tr.appendChild(td);
+      body.appendChild(tr);
+      return;
     }
 
-    lista.forEach(a => {
+    list.forEach((st) => {
       const tr = document.createElement('tr');
-      const tdNombre = document.createElement('td');
-      tdNombre.textContent = a.nombre;
-      if (a.telefono) {
-        const small = document.createElement('div');
-        small.className = 'muted'; small.textContent = a.telefono;
-        tdNombre.appendChild(small);
-      }
-      const tdActs = document.createElement('td'); tdActs.textContent = a.actividades.join(', ');
-      const tdCuota = document.createElement('td'); tdCuota.textContent = fmt(calcCuota(a.actividades));
-      const tdUlt = document.createElement('td'); tdUlt.textContent = fechaPagoLegible(a.ultimoPago);
+      const alDia = estaAlDia(st);
+      const cuota = st.cuota || calcCuota(st.acts || []);
 
-      const tdEstado = document.createElement('td');
+      const tdNom = document.createElement('td');
+      tdNom.textContent = st.nombre;
+      if (st.telefono) {
+        const small = document.createElement('div');
+        small.className = 'muted';
+        small.style.fontSize = '.8rem';
+        small.textContent = st.telefono;
+        tdNom.appendChild(small);
+      }
+
+      const tdActs = document.createElement('td');
+      tdActs.textContent = (st.acts || []).join(', ') || '—';
+
+      const tdCuota = document.createElement('td');
+      tdCuota.textContent = fmt(cuota);
+
+      const tdPago = document.createElement('td');
+      tdPago.textContent = fechaPagoLegible(st.ultimoPago);
+
+      const tdEst = document.createElement('td');
       const badge = document.createElement('span');
-      const ok = estaAlDia(a);
-      badge.className = 'badge ' + (ok ? 'ok' : 'debt');
-      badge.textContent = ok ? 'Al día' : 'Con deuda';
-      tdEstado.appendChild(badge);
+      badge.className = 'badge ' + (alDia ? 'ok' : 'debt');
+      badge.textContent = alDia ? 'Al día' : 'Con deuda';
+      tdEst.appendChild(badge);
 
       const tdAcc = document.createElement('td');
       tdAcc.className = 'acts';
-      if (!ok) {
-        tdAcc.appendChild(btn('Marcar pagado', 'b-pay', () => marcarPagado(a.id)));
-      }
-      tdAcc.append(
-        btn('Editar', 'b-edit', () => startEdit(a.id)),
-        btn('Eliminar', 'b-del', () => eliminar(a.id))
-      );
 
-      tr.append(tdNombre, tdActs, tdCuota, tdUlt, tdEstado, tdAcc);
+      const payB = btn('Marcar pago', 'b-pay', async () => {
+        st.ultimoPago = HOY_ISO;
+        saveStudentsLocal();
+        renderStudents();
+        if (st.dbId) {
+          await _supabase.from('alumnos').update({ ultimoPago: st.ultimoPago }).eq('id', st.dbId);
+        }
+      });
+
+      const editB = btn('Editar', 'b-edit', () => {
+        editingId = st.id;
+        $('formTitle').textContent = 'Editar alumno';
+        $('saveBtn').textContent = 'Guardar cambios';
+        $('cancelBtn').classList.remove('hidden');
+        $('sNombre').value = st.nombre || '';
+        $('sTel').value = st.telefono || '';
+        $('sUltimo').value = st.ultimoPago || '';
+        setSelectedActs(st.acts || []);
+        $('sNombre').focus();
+      });
+
+      const delB = btn('Borrar', 'b-del', async () => {
+        if (!confirm(`¿Eliminar a ${st.nombre}?`)) return;
+        students = students.filter(x => x.id !== st.id);
+        saveStudentsLocal();
+        renderStudents();
+        if (st.dbId) {
+          await _supabase.from('alumnos').delete().eq('id', st.dbId);
+        }
+      });
+
+      tdAcc.append(payB, editB, delB);
+      tr.append(tdNom, tdActs, tdCuota, tdPago, tdEst, tdAcc);
       body.appendChild(tr);
     });
   }
 
-  $('filtroEstado').addEventListener('change', renderAll);
+  async function cargarAlumnosSupabase() {
+    if (!session) return;
+    const { data, error } = await _supabase
+      .from('alumnos')
+      .select('*')
+      .order('id', { ascending: true });
 
-  // Activar reveal en elementos estáticos
-  document.querySelectorAll('.reveal').forEach((el, i) => observe(el, i));
+    if (!error && Array.isArray(data) && data.length > 0) {
+      const localesPorNombre = new Map(students.map(s => [s.nombre.trim().toLowerCase(), s]));
+      students = data.map((row) => {
+        const localMatch = localesPorNombre.get((row.nombre || '').trim().toLowerCase());
+        const acts = localMatch?.acts?.length ? localMatch.acts : ['MMA'];
+        return {
+          id: localMatch?.id || `db_${row.id}`,
+          dbId: row.id,
+          nombre: row.nombre || '',
+          telefono: row.telefono || '',
+          ultimoPago: row.ultimoPago || '',
+          acts,
+          cuota: calcCuota(acts)
+        };
+      });
+      saveStudentsLocal();
+    }
+    renderStudents();
+  }
 
-  // Inicializar estado de bloqueo
+  function renderAll() {
+    cargarSparringSupabase();
+    cargarAlumnosSupabase();
+  }
+
   setLocked(!session);
-  if (session) renderAll();
+  if (session) {
+    renderAll();
+  }
 </script>
 </body>
 </html>
