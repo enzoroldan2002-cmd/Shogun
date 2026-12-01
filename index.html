@@ -106,9 +106,25 @@
   .bar{width:36px;height:4px;background:var(--red);border-radius:2px;margin-bottom:14px}
 
   /* TIENDA */
+  .product .thumb{
+    height:155px;
+    border-radius:12px;
+    margin-bottom:16px;
+    background:#070707;
+    border:1px solid #2b2b2b;
+    overflow:hidden;
+  }
+  .product .thumb img{
+    width:100%;
+    height:100%;
+    object-fit:contain;
+    display:block;
+    transition:transform .4s var(--ease);
+  }
+  @media(hover:hover) and (pointer:fine){.product:hover .thumb img{transform:scale(1.04)}}
   .product .cat{font-size:.75rem;letter-spacing:1.5px;text-transform:uppercase;color:var(--mut)}
-  .product h3{font-size:1.1rem;margin:6px 0 8px}
-  .product .precio{font-size:1.5rem;font-weight:800;color:#fff;margin:8px 0 16px}
+  .product h3{font-size:1.05rem;margin:4px 0 6px}
+  .product .precio{font-size:1.5rem;font-weight:800;color:#fff;margin:8px 0 14px}
   .product .btn{width:100%;text-align:center;padding:11px;font-size:.85rem}
   .tienda-note{margin-top:18px;color:var(--mut);font-size:.85rem}
 
@@ -445,12 +461,12 @@
   ];
 
   const TIENDA = [
-    { nombre: 'Guantes de MMA', cat: 'Guantes', precio: 55000 },
-    { nombre: 'Guantes de boxeo', cat: 'Guantes', precio: 55000 },
-    { nombre: 'Tibiales rígidos', cat: 'Protección', precio: 70000 },
-    { nombre: 'Tibiales media', cat: 'Protección', precio: 35000 },
-    { nombre: 'Bucales', cat: 'Protección', precio: 10000 },
-    { nombre: 'Vendas', cat: 'Accesorios', precio: 10000 }
+    { nombre: 'Guantes de MMA', cat: 'Guantes', precio: 55000, img: 'guantes-mma.jpg' },
+    { nombre: 'Guantes de boxeo', cat: 'Guantes', precio: 55000, img: 'guantes-boxeo.jpg' },
+    { nombre: 'Tibiales rígidos', cat: 'Protección', precio: 70000, img: 'tibiales-rigidos.jpg' },
+    { nombre: 'Tibiales media', cat: 'Protección', precio: 35000, img: 'tibiales-media.jpg' },
+    { nombre: 'Bucales', cat: 'Protección', precio: 10000, img: 'bucales.jpg' },
+    { nombre: 'Vendas', cat: 'Accesorios', precio: 10000, img: 'vendas.jpg' }
   ];
 
   // ---------- Utilidades ----------
@@ -542,7 +558,13 @@
     const card = document.createElement('div');
     card.className = 'card product';
 
-    const bar = document.createElement('div'); bar.className = 'bar';
+    const thumb = document.createElement('div');
+    thumb.className = 'thumb';
+    const img = document.createElement('img');
+    img.src = p.img;
+    img.alt = p.nombre;
+    thumb.appendChild(img);
+
     const cat = document.createElement('div'); cat.className = 'cat'; cat.textContent = p.cat;
     const h = document.createElement('h3'); h.textContent = p.nombre;
     const precio = document.createElement('div'); precio.className = 'precio'; precio.textContent = fmt(p.precio);
@@ -554,7 +576,7 @@
     a.href = `https://wa.me/${WA}?text=${encodeURIComponent('Hola, quiero consultar por ' + p.nombre + ' (' + fmt(p.precio) + ')')}`;
     a.textContent = 'Consultar por WhatsApp';
 
-    card.append(bar, cat, h, precio, a);
+    card.append(thumb, cat, h, precio, a);
     tiendaGrid.appendChild(card);
     observe(card, i);
   });
