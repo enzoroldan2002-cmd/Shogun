@@ -146,7 +146,7 @@
         <input type="text" id="nombre" placeholder="Ej: Pilar Roldán" required />
       </div>
 
-      <!-- DNI o número de documento (antes Teléfono) -->
+      <!-- DNI o número de documento -->
       <div class="form-group">
         <label for="dni">DNI o número de documento</label>
         <input 
@@ -202,9 +202,9 @@
   </div>
 
   <script>
-    // 1. CONFIGURACIÓN DE SUPABASE (Reemplazá con tus datos reales)
-    const SUPABASE_URL = 'https://TU_PROYECTO.supabase.co';
-    const SUPABASE_KEY = 'TU_ANON_PUBLIC_KEY';
+    // CONFIGURACIÓN DE SUPABASE EXACTA
+    const SUPABASE_URL = 'https://azdlvtxdaizozjzomupw.supabase.co';
+    const SUPABASE_KEY = 'sb_publishable_p6qAbC9Ef9ux1in8Lgg34A_rV_8zZiF';
     const supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
     // 2. PONER FECHA DE HOY POR DEFECTO
@@ -241,7 +241,6 @@
       mensajeEstado.textContent = 'Guardando...';
 
       const nombre = document.getElementById('nombre').value.trim();
-      // Limpia cualquier punto o espacio para que quede solo el número
       const dni = document.getElementById('dni').value.replace(/\D/g, '');
       const fechaPago = inputFecha.value;
 
@@ -256,7 +255,6 @@
         return;
       }
 
-      // Asegurate de que tu tabla "alumnos" tenga estas mismas columnas en Supabase
       const { error } = await supabaseClient
         .from('alumnos')
         .insert([
