@@ -424,16 +424,20 @@
               <input type="text" id="sNombre" maxlength="80" required>
             </div>
             <div>
+              <label for="sDni">DNI</label>
+              <input type="text" id="sDni" maxlength="20" inputmode="numeric" placeholder="Ej. 40123456">
+            </div>
+            <div>
               <label for="sTel">Teléfono</label>
               <input type="tel" id="sTel" maxlength="30">
-            </div>
-            <div style="grid-column:1/-1">
-              <label>Actividades</label>
-              <div class="checks" id="sActs"></div>
             </div>
             <div>
               <label for="sUltimo">Fecha del último pago</label>
               <input type="date" id="sUltimo">
+            </div>
+            <div style="grid-column:1/-1">
+              <label>Actividades</label>
+              <div class="checks" id="sActs"></div>
             </div>
             <div>
               <label>Cuota mensual calculada</label>
@@ -459,7 +463,7 @@
         </div>
         <div class="table-wrap">
           <table>
-            <thead><tr><th>Alumno</th><th>Actividades</th><th>Cuota</th><th>Último pago</th><th>Estado</th><th>Acciones</th></tr></thead>
+            <thead><tr><th>Alumno</th><th>DNI</th><th>Actividades</th><th>Cuota</th><th>Último pago</th><th>Estado</th><th>Acciones</th></tr></thead>
             <tbody id="studentsBody"></tbody>
           </table>
         </div>
@@ -862,6 +866,7 @@
   $('studentForm').addEventListener('submit', async (e) => {
     e.preventDefault();
     const nombre = $('sNombre').value.trim();
+    const dni = $('sDni').value.trim();
     const telefono = $('sTel').value.trim();
     const acts = getSelectedActs();
     const ultimoPago = $('sUltimo').value || '';
@@ -875,21 +880,21 @@
     if (editingId) {
       const idx = students.findIndex(x => x.id === editingId);
       if (idx !== -1) {
-        students[idx] = { ...students[idx], nombre, telefono, acts, cuota, ultimoPago };
+        students[idx] = { ...students[idx], nombre, dni, telefono, acts, cuota, ultimoPago };
         const dbId = students[idx].dbId;
         if (dbId) {
           const { error } = await _supabase
             .from('Alumnos')
-            .update({ 'Nombre': nombre, 'Ultimo pago': ultimoPago || null })
+            .update({ 'Nombre': nombre, 'dni': dni || null, 'Ultimo pago': ultimoPago || null })
             .eq('id', dbId);
           if (error) console.error('Error actualizando en Alumnos:', error);
         }
       }
     } else {
-      const nuevo = { id: newId(), nombre, telefono, acts, cuota, ultimoPago, dbId: null };
+      const nuevo = { id: newId(), nombre, dni, telefono, acts, cuota, ultimoPago, dbId: null };
       const { data, error } = await _supabase
         .from('Alumnos')
-        .insert([{ 'Nombre': nombre, 'Ultimo pago': ultimoPago || null }])
+        .insert([{ 'Nombre': nombre, 'dni': dni || null, 'Ultimo pago': ultimoPago || null }])
         .select()
         .single();
       if (error) {
@@ -933,7 +938,7 @@
     if (!list.length) {
       const tr = document.createElement('tr');
       const td = document.createElement('td');
-      td.colSpan = 6;
+      td.colSpan = 7;
       td.className = 'muted';
       td.style.textAlign = 'center';
       td.textContent = 'No hay alumnos para mostrar.';
@@ -956,6 +961,9 @@
         small.textContent = st.telefono;
         tdNom.appendChild(small);
       }
+
+      const tdDni = document.createElement('td');
+      tdDni.textContent = st.dni || '—';
 
       const tdActs = document.createElement('td');
       tdActs.textContent = (st.acts || []).join(', ') || '—';
@@ -991,6 +999,7 @@
         $('saveBtn').textContent = 'Guardar cambios';
         $('cancelBtn').classList.remove('hidden');
         $('sNombre').value = st.nombre || '';
+        $('sDni').value = st.dni || '';
         $('sTel').value = st.telefono || '';
         $('sUltimo').value = st.ultimoPago || '';
         setSelectedActs(st.acts || []);
@@ -1009,7 +1018,7 @@
       });
 
       tdAcc.append(payB, editB, delB);
-      tr.append(tdNom, tdActs, tdCuota, tdPago, tdEst, tdAcc);
+      tr.append(tdNom, tdDni, tdActs, tdCuota, tdPago, tdEst, tdAcc);
       body.appendChild(tr);
     });
   }
@@ -1031,6 +1040,7 @@
       const localesPorNombre = new Map(students.map(s => [s.nombre.trim().toLowerCase(), s]));
       students = data.map((row) => {
         const nombreRow = row['Nombre'] ?? row.nombre ?? '';
+        const dniRow = row['dni'] ?? row['DNI'] ?? row.dni ?? '';
         const ultimoPagoRow = row['Ultimo pago'] ?? row.ultimoPago ?? '';
         const localMatch = localesPorNombre.get((nombreRow || '').trim().toLowerCase());
         const acts = localMatch?.acts?.length ? localMatch.acts : ['MMA'];
@@ -1038,6 +1048,7 @@
           id: localMatch?.id || `db_${row.id}`,
           dbId: row.id,
           nombre: nombreRow,
+          dni: dniRow || localMatch?.dni || '',
           telefono: localMatch?.telefono || row.telefono || '',
           ultimoPago: ultimoPagoRow,
           acts,
