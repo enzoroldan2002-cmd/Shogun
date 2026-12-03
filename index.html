@@ -11,6 +11,7 @@
     --red:#d61f26;--red-d:#9e151b;--bg:#0a0a0a;--card:rgba(12,12,12,.85);
     --line:#2a2a2a;--txt:#f5f5f5;--mut:#a3a3a3;
     --mp:#009ee3;--mp-d:#007eb5;
+    --ok:#22c55e;--err:#ef4444;
     --ease:cubic-bezier(0.23,1,0.32,1);
   }
   html{background:#000;scroll-behavior:smooth}
@@ -39,9 +40,10 @@
   nav .wrap{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;padding-top:12px;padding-bottom:12px}
   .brand{font-family:"Arial Black",Impact,sans-serif;font-size:1.3rem;letter-spacing:2px}
   .brand span{color:var(--red)}
-  .links{display:flex;gap:18px;flex-wrap:wrap}
-  .links a{position:relative;color:var(--txt);font-size:.9rem;font-weight:600;text-transform:uppercase;padding:4px 0}
+  .links{display:flex;gap:16px;flex-wrap:wrap}
+  .links a{position:relative;color:var(--txt);font-size:.86rem;font-weight:600;text-transform:uppercase;padding:4px 0}
   .links a::after{content:"";position:absolute;left:0;right:0;bottom:-2px;height:2px;background:var(--red);transform:scaleX(0);transform-origin:left;transition:transform .3s var(--ease)}
+  .links a.acceso-link{color:#4ade80}
   .links a.alumnos{color:var(--red)}
   @media(hover:hover) and (pointer:fine){.links a:hover::after{transform:scaleX(1)}}
 
@@ -104,6 +106,99 @@
   .card .price{margin-top:14px;font-size:1.4rem;font-weight:800;color:#fff}
   .card .price small{font-size:.8rem;color:var(--mut);font-weight:400}
   .bar{width:36px;height:4px;background:var(--red);border-radius:2px;margin-bottom:14px}
+
+  /* SEDES */
+  .sede-card .flyer{
+    height:230px;
+    border-radius:12px;
+    margin-bottom:16px;
+    background:#070707;
+    border:1px solid #2b2b2b;
+    overflow:hidden;
+  }
+  .sede-card .flyer img{
+    width:100%;
+    height:100%;
+    object-fit:cover;
+    display:block;
+    transition:transform .4s var(--ease);
+  }
+  @media(hover:hover) and (pointer:fine){.sede-card:hover .flyer img{transform:scale(1.04)}}
+  .sede-card .prof{font-size:.8rem;letter-spacing:1px;text-transform:uppercase;color:var(--red);font-weight:700;margin-bottom:6px}
+  .sede-card h3{font-size:1.15rem;margin-bottom:8px}
+  .sede-card .info-line{color:var(--mut);font-size:.9rem;margin:4px 0}
+  .sede-card .info-line strong{color:var(--txt);font-weight:600}
+  .sede-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+  .sede-actions .btn{padding:9px 14px;font-size:.8rem}
+
+  /* CONTROL DE ACCESO POR DNI */
+  .kiosk-box{
+    max-width:680px;
+    margin:0 auto;
+    background:var(--card);
+    border:1px solid var(--line);
+    border-radius:20px;
+    padding:28px 24px;
+    backdrop-filter:blur(8px);
+    -webkit-backdrop-filter:blur(8px);
+  }
+  .kiosk-input-row{
+    display:flex;
+    gap:12px;
+    flex-wrap:wrap;
+    margin-top:10px;
+  }
+  .kiosk-input{
+    flex:1 1 240px;
+    padding:16px 18px;
+    border-radius:12px;
+    border:2px solid #383838;
+    background:#070707;
+    color:#fff;
+    font-size:1.5rem;
+    font-weight:800;
+    letter-spacing:2px;
+    font-family:ui-monospace,SFMono-Regular,Menlo,monospace;
+  }
+  .kiosk-input:focus{outline:none;border-color:var(--red)}
+  .kiosk-status{
+    margin-top:22px;
+    padding:24px 20px;
+    border-radius:16px;
+    border:2px solid #2c2c2c;
+    background:#090909;
+    text-align:center;
+    transition:border-color .2s,background-color .2s;
+  }
+  .kiosk-status.is-ok{
+    border-color:var(--ok);
+    background:rgba(34,197,94,.14);
+  }
+  .kiosk-status.is-err{
+    border-color:var(--err);
+    background:rgba(239,68,68,.14);
+  }
+  .kiosk-icon{
+    font-size:3rem;
+    line-height:1;
+    margin-bottom:8px;
+    font-weight:900;
+  }
+  .kiosk-status.is-ok .kiosk-icon{color:#4ade80}
+  .kiosk-status.is-err .kiosk-icon{color:#f87171}
+  .kiosk-title{
+    font-family:"Arial Black",Impact,sans-serif;
+    font-size:clamp(1.6rem,6vw,2.3rem);
+    text-transform:uppercase;
+    letter-spacing:1px;
+  }
+  .kiosk-status.is-ok .kiosk-title{color:#4ade80}
+  .kiosk-status.is-err .kiosk-title{color:#f87171}
+  .kiosk-detail{
+    margin-top:6px;
+    color:var(--txt);
+    font-size:1rem;
+  }
 
   /* TIENDA */
   .product .thumb{
@@ -189,7 +284,7 @@
   .fgrid{display:grid;gap:12px;grid-template-columns:1fr}
   @media(min-width:640px){.fgrid{grid-template-columns:1fr 1fr}}
   label{display:block;font-size:.85rem;color:var(--mut);margin-bottom:4px}
-  input[type=text],input[type=tel],input[type=password],input[type=month],input[type=date],select{width:100%;padding:10px 12px;border-radius:8px;border:1px solid #333;background:#0a0a0a;color:var(--txt);font:inherit;transition:border-color .2s}
+  input[type=text],input[type=password],input[type=month],input[type=date],select{width:100%;padding:10px 12px;border-radius:8px;border:1px solid #333;background:#0a0a0a;color:var(--txt);font:inherit;transition:border-color .2s}
   input:focus,select:focus{outline:none;border-color:var(--red)}
   .checks{display:flex;flex-wrap:wrap;gap:8px}
   .checks label{display:flex;align-items:center;gap:6px;background:#0a0a0a;border:1px solid #333;padding:7px 10px;border-radius:8px;color:var(--txt);font-size:.85rem;margin:0;cursor:pointer}
@@ -230,11 +325,13 @@
     <div class="links">
       <a href="#inicio">Inicio</a>
       <a href="#quienes-somos">Quiénes somos</a>
+      <a href="#sedes">Nuestras sedes</a>
       <a href="#clases">Clases</a>
       <a href="#horarios">Horarios</a>
       <a href="#aranceles">Aranceles</a>
       <a href="#tienda">Tienda</a>
       <a href="#contacto">Contacto</a>
+      <a href="#acceso" class="acceso-link">Ingreso DNI</a>
       <a href="#alumnos" class="alumnos">Alumnos</a>
     </div>
   </div>
@@ -261,6 +358,15 @@
       <h2>Quiénes somos</h2>
       <p>Somos Shogun, una academia de deportes de contacto. Vivimos con espíritu bushi bajo la dirección de Ariel "Shogun" Juarez, quien nos enseña disciplina, respeto y entrenamiento real para todos los niveles.</p>
     </div>
+  </div>
+</section>
+
+<!-- NUESTRAS SEDES -->
+<section id="sedes">
+  <div class="wrap">
+    <h2 class="reveal">Nuestras sedes</h2>
+    <p class="sub reveal">Entrenamientos de MMA y artes marciales en toda la zona.</p>
+    <div class="grid" id="sedesGrid"></div>
   </div>
 </section>
 
@@ -352,6 +458,37 @@
   </div>
 </section>
 
+<!-- CONTROL DE ACCESO POR DNI -->
+<section id="acceso">
+  <div class="wrap">
+    <h2 class="reveal">Control de ingreso</h2>
+    <p class="sub reveal">Ingresá el número de DNI en el teclado y presioná Enter para verificar el pase.</p>
+
+    <div class="kiosk-box reveal">
+      <form id="dniCheckForm">
+        <label for="dniInput">Número de DNI (sin puntos)</label>
+        <div class="kiosk-input-row">
+          <input
+            type="text"
+            id="dniInput"
+            class="kiosk-input"
+            inputmode="numeric"
+            autocomplete="off"
+            placeholder="Ej. 40123456"
+          >
+          <button type="submit" class="btn btn-red" id="dniCheckBtn">Verificar</button>
+        </div>
+      </form>
+
+      <div id="dniResultBox" class="kiosk-status" aria-live="polite">
+        <div class="kiosk-icon" id="dniResultIcon">—</div>
+        <div class="kiosk-title" id="dniResultTitle">Esperando DNI</div>
+        <div class="kiosk-detail" id="dniResultDetail">Escribí un número de documento y apretá Enter.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
 <!-- ALUMNOS (privado) -->
 <section id="alumnos">
   <div class="wrap">
@@ -428,10 +565,6 @@
               <input type="text" id="sDni" maxlength="20" inputmode="numeric" placeholder="Ej. 40123456">
             </div>
             <div>
-              <label for="sTel">Teléfono</label>
-              <input type="tel" id="sTel" maxlength="30">
-            </div>
-            <div>
               <label for="sUltimo">Fecha del último pago</label>
               <input type="date" id="sUltimo">
             </div>
@@ -488,6 +621,72 @@
   const DESCUENTO_EXTRA = 10000;
   const WA = '5491132388809';
   const CVU_PROFESOR = '0000003100055031987949';
+
+  const SEDES = [
+    {
+      nombre: 'Sede Central',
+      profesor: 'Mestre Ariel SHOGUN Juarez',
+      direccion: 'Torquinst 3959, Isidro Casanova',
+      tel: '11 3238-8809',
+      wa: '5491132388809',
+      ig: 'mmashogun_',
+      img: 'sede-central.jpg'
+    },
+    {
+      nombre: 'Sede Aldo Bonzi',
+      profesor: 'Profe: Maximiliano Morales',
+      direccion: 'Cucha Cucha 2026, Aldo Bonzi',
+      tel: '11 3850-2977',
+      wa: '5491138502977',
+      ig: 'shogun.aldobonzi.mma',
+      img: 'sede-aldo-bonzi.jpg'
+    },
+    {
+      nombre: 'Sede La Tablada',
+      profesor: 'Profesor: Dylan Iviglia',
+      direccion: 'Alberti 3140, La Tablada',
+      tel: '11 5748-4166',
+      wa: '5491157484166',
+      ig: 'shoguntablada_',
+      img: 'sede-la-tablada.jpg'
+    },
+    {
+      nombre: 'Sede Laferrere Don Juan',
+      profesor: 'Profesor: Vera Anderson',
+      direccion: 'Spiro 4375 esq. Raulies',
+      tel: '11 3850-2977',
+      wa: '5491138502977',
+      ig: 'shogun_donjuan',
+      img: 'sede-laferrere-don-juan.jpg'
+    },
+    {
+      nombre: 'Sede Luzuriaga',
+      profesor: 'Profesor: Nicolás Carrillo',
+      direccion: 'Granaderos 2209, Villa Luzuriaga',
+      tel: '11 5152-7950',
+      wa: '5491151527950',
+      ig: 'shogunmma_luzuriaga',
+      img: 'sede-luzuriaga.jpg'
+    },
+    {
+      nombre: 'Sede Laferrere',
+      profesor: 'Profesor: Franco Cuyer',
+      direccion: 'Cobo 6437, G. Catán',
+      tel: '11 2362-4519',
+      wa: '5491123624519',
+      ig: 'shogunmma.laferrere',
+      img: 'sede-laferrere.jpg'
+    },
+    {
+      nombre: 'Sede González Catán',
+      profesor: 'Profesor: Diego Castaño',
+      direccion: 'Simón Pérez 5943 esq. Chicago, G. Catán',
+      tel: '11 4198-9582',
+      wa: '5491141989582',
+      ig: 'mmashogun_catan',
+      img: 'sede-gonzalez-catan.jpg'
+    }
+  ];
 
   const ACTIVIDADES = [
     { nombre: 'MMA', precio: 55000 },
@@ -547,6 +746,19 @@
     return `${MESES[m - 1]} ${d}`;
   };
   const newId = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+
+  function normalizarDni(val) {
+    return String(val || '').replace(/\D+/g, '');
+  }
+
+  function esPagoAlDia(ultimoPago) {
+    if (!ultimoPago) return false;
+    if (/^\d{2}\/\d{2}\/\d{4}$/.test(ultimoPago)) {
+      const [, m, y] = ultimoPago.split('/');
+      return `${y}-${m}` === MES_ACTUAL;
+    }
+    return String(ultimoPago).slice(0, 7) === MES_ACTUAL;
+  }
 
   function btn(txt, cls, fn) {
     const b = document.createElement('button');
@@ -610,6 +822,57 @@
   window.addEventListener('resize', showRevealsInView, { passive: true });
   setTimeout(showRevealsInView, 150);
 
+  // ---------- Sedes ----------
+  const sedesGrid = $('sedesGrid');
+  SEDES.forEach((s, i) => {
+    const card = document.createElement('div');
+    card.className = 'card sede-card';
+
+    const flyer = document.createElement('div');
+    flyer.className = 'flyer';
+    const img = document.createElement('img');
+    img.src = s.img;
+    img.alt = s.nombre;
+    flyer.appendChild(img);
+
+    const prof = document.createElement('div');
+    prof.className = 'prof';
+    prof.textContent = s.profesor;
+
+    const h = document.createElement('h3');
+    h.textContent = s.nombre;
+
+    const dir = document.createElement('div');
+    dir.className = 'info-line';
+    dir.innerHTML = `<strong>Dirección:</strong> ${s.direccion}`;
+
+    const tel = document.createElement('div');
+    tel.className = 'info-line';
+    tel.innerHTML = `<strong>Tel:</strong> ${s.tel} · <strong>IG:</strong> @${s.ig}`;
+
+    const actions = document.createElement('div');
+    actions.className = 'sede-actions';
+
+    const waLink = document.createElement('a');
+    waLink.className = 'btn btn-red';
+    waLink.target = '_blank';
+    waLink.rel = 'noopener';
+    waLink.href = `https://wa.me/${s.wa}?text=${encodeURIComponent('Hola, quiero consultar por ' + s.nombre)}`;
+    waLink.textContent = 'WhatsApp';
+
+    const igLink = document.createElement('a');
+    igLink.className = 'btn btn-ghost';
+    igLink.target = '_blank';
+    igLink.rel = 'noopener';
+    igLink.href = `https://instagram.com/${s.ig}`;
+    igLink.textContent = 'Instagram';
+
+    actions.append(waLink, igLink);
+    card.append(flyer, prof, h, dir, tel, actions);
+    sedesGrid.appendChild(card);
+    observe(card, i);
+  });
+
   // ---------- Clases ----------
   const clasesGrid = $('clasesGrid');
   CLASES.forEach((c, i) => {
@@ -665,6 +928,72 @@
     card.append(thumb, cat, h, precio, a);
     tiendaGrid.appendChild(card);
     observe(card, i);
+  });
+
+  // ---------- Control de Ingreso por DNI (Supabase) ----------
+  let clearResultTimer = null;
+
+  function setKioskState(state, icon, title, detail) {
+    const box = $('dniResultBox');
+    box.classList.remove('is-ok', 'is-err');
+    if (state === 'ok') box.classList.add('is-ok');
+    if (state === 'err') box.classList.add('is-err');
+
+    $('dniResultIcon').textContent = icon;
+    $('dniResultTitle').textContent = title;
+    $('dniResultDetail').textContent = detail;
+  }
+
+  $('dniCheckForm').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const input = $('dniInput');
+    const dniLimpio = normalizarDni(input.value);
+
+    if (!dniLimpio) {
+      setKioskState('err', '✕', 'DNI inválido', 'Ingresá un número de documento válido.');
+      input.value = '';
+      input.focus();
+      return;
+    }
+
+    setKioskState('', '•••', 'Consultando...', `Verificando DNI ${dniLimpio}`);
+
+    const { data, error } = await _supabase
+      .from('Alumnos')
+      .select('*');
+
+    if (error) {
+      console.error('Error verificando DNI en Supabase:', error);
+      setKioskState('err', '✕', 'Error de conexión', 'No se pudo consultar la base de datos.');
+      input.value = '';
+      input.focus();
+      return;
+    }
+
+    const match = (Array.isArray(data) ? data : []).find((row) => {
+      const rowDni = normalizarDni(row['dni'] ?? row['DNI'] ?? row.dni ?? '');
+      return rowDni && rowDni === dniLimpio;
+    });
+
+    if (!match) {
+      setKioskState('err', '✕', 'DENEGADO', `El DNI ${dniLimpio} no figura registrado.`);
+    } else {
+      const nombreAlumno = match['Nombre'] ?? match.nombre ?? 'Alumno';
+      const ultimoPago = match['Ultimo pago'] ?? match.ultimoPago ?? '';
+      if (esPagoAlDia(ultimoPago)) {
+        setKioskState('ok', '✓', 'APROBADO', `${nombreAlumno} · Cuota al día`);
+      } else {
+        setKioskState('err', '✕', 'DENEGADO', `${nombreAlumno} · Cuota pendiente (último pago: ${fechaPagoLegible(ultimoPago)})`);
+      }
+    }
+
+    input.value = '';
+    input.focus();
+
+    if (clearResultTimer) clearTimeout(clearResultTimer);
+    clearResultTimer = setTimeout(() => {
+      setKioskState('', '—', 'Esperando DNI', 'Escribí un número de documento y apretá Enter.');
+    }, 5000);
   });
 
   // ---------- Acceso a alumnos ----------
@@ -841,12 +1170,7 @@
   }
 
   function estaAlDia(st) {
-    if (!st.ultimoPago) return false;
-    if (/^\d{2}\/\d{2}\/\d{4}$/.test(st.ultimoPago)) {
-      const [, m, y] = st.ultimoPago.split('/');
-      return `${y}-${m}` === MES_ACTUAL;
-    }
-    return st.ultimoPago.slice(0, 7) === MES_ACTUAL;
+    return esPagoAlDia(st.ultimoPago);
   }
 
   function resetStudentForm() {
@@ -866,8 +1190,7 @@
   $('studentForm').addEventListener('submit', async (e) => {
     e.preventDefault();
     const nombre = $('sNombre').value.trim();
-    const dni = $('sDni').value.trim();
-    const telefono = $('sTel').value.trim();
+    const dni = normalizarDni($('sDni').value);
     const acts = getSelectedActs();
     const ultimoPago = $('sUltimo').value || '';
 
@@ -880,7 +1203,7 @@
     if (editingId) {
       const idx = students.findIndex(x => x.id === editingId);
       if (idx !== -1) {
-        students[idx] = { ...students[idx], nombre, dni, telefono, acts, cuota, ultimoPago };
+        students[idx] = { ...students[idx], nombre, dni, acts, cuota, ultimoPago };
         const dbId = students[idx].dbId;
         if (dbId) {
           const { error } = await _supabase
@@ -891,7 +1214,7 @@
         }
       }
     } else {
-      const nuevo = { id: newId(), nombre, dni, telefono, acts, cuota, ultimoPago, dbId: null };
+      const nuevo = { id: newId(), nombre, dni, acts, cuota, ultimoPago, dbId: null };
       const { data, error } = await _supabase
         .from('Alumnos')
         .insert([{ 'Nombre': nombre, 'dni': dni || null, 'Ultimo pago': ultimoPago || null }])
@@ -954,13 +1277,6 @@
 
       const tdNom = document.createElement('td');
       tdNom.textContent = st.nombre;
-      if (st.telefono) {
-        const small = document.createElement('div');
-        small.className = 'muted';
-        small.style.fontSize = '.8rem';
-        small.textContent = st.telefono;
-        tdNom.appendChild(small);
-      }
 
       const tdDni = document.createElement('td');
       tdDni.textContent = st.dni || '—';
@@ -1000,7 +1316,6 @@
         $('cancelBtn').classList.remove('hidden');
         $('sNombre').value = st.nombre || '';
         $('sDni').value = st.dni || '';
-        $('sTel').value = st.telefono || '';
         $('sUltimo').value = st.ultimoPago || '';
         setSelectedActs(st.acts || []);
         $('sNombre').focus();
@@ -1049,7 +1364,6 @@
           dbId: row.id,
           nombre: nombreRow,
           dni: dniRow || localMatch?.dni || '',
-          telefono: localMatch?.telefono || row.telefono || '',
           ultimoPago: ultimoPagoRow,
           acts,
           cuota: calcCuota(acts)
