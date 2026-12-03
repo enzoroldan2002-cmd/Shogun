@@ -1206,11 +1206,18 @@
         students[idx] = { ...students[idx], nombre, dni, acts, cuota, ultimoPago };
         const dbId = students[idx].dbId;
         if (dbId) {
-          const { error } = await _supabase
+          const { data: updatedRow, error } = await _supabase
             .from('Alumnos')
             .update({ 'Nombre': nombre, 'dni': dni || null, 'Ultimo pago': ultimoPago || null })
-            .eq('id', dbId);
-          if (error) console.error('Error actualizando en Alumnos:', error);
+            .eq('id', dbId)
+            .select()
+            .single();
+          if (error) {
+            console.error('Error actualizando en Alumnos:', error);
+            $('formErr').textContent = 'Error al actualizar en Supabase: ' + error.message;
+          } else if (updatedRow) {
+            students[idx].dni = normalizarDni(updatedRow['dni'] ?? updatedRow['DNI'] ?? updatedRow.dni ?? dni);
+          }
         }
       }
     } else {
@@ -1225,6 +1232,7 @@
         $('formErr').textContent = 'No se pudo guardar en Supabase: ' + error.message;
       } else if (data) {
         nuevo.dbId = data.id;
+        nuevo.dni = normalizarDni(data['dni'] ?? data['DNI'] ?? data.dni ?? dni);
       }
       students.push(nuevo);
     }
@@ -1355,7 +1363,7 @@
       const localesPorNombre = new Map(students.map(s => [s.nombre.trim().toLowerCase(), s]));
       students = data.map((row) => {
         const nombreRow = row['Nombre'] ?? row.nombre ?? '';
-        const dniRow = row['dni'] ?? row['DNI'] ?? row.dni ?? '';
+        const dniRow = normalizarDni(row['dni'] ?? row['DNI'] ?? row.dni ?? '');
         const ultimoPagoRow = row['Ultimo pago'] ?? row.ultimoPago ?? '';
         const localMatch = localesPorNombre.get((nombreRow || '').trim().toLowerCase());
         const acts = localMatch?.acts?.length ? localMatch.acts : ['MMA'];
@@ -1363,7 +1371,7 @@
           id: localMatch?.id || `db_${row.id}`,
           dbId: row.id,
           nombre: nombreRow,
-          dni: dniRow || localMatch?.dni || '',
+          dni: dniRow,
           ultimoPago: ultimoPagoRow,
           acts,
           cuota: calcCuota(acts)
