@@ -131,7 +131,7 @@
   .sede-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
   .sede-actions .btn{padding:9px 14px;font-size:.8rem}
 
-  /* CONTROL DE ACCESO POR DNI */
+  /* CONTROL DE ACCESO POR DNI O NOMBRE */
   .kiosk-box{
     max-width:680px;
     margin:0 auto;
@@ -155,9 +155,9 @@
     border:2px solid #383838;
     background:#070707;
     color:#fff;
-    font-size:1.5rem;
+    font-size:1.35rem;
     font-weight:800;
-    letter-spacing:2px;
+    letter-spacing:1px;
     font-family:ui-monospace,SFMono-Regular,Menlo,monospace;
   }
   .kiosk-input:focus{outline:none;border-color:var(--red)}
@@ -284,7 +284,7 @@
   .fgrid{display:grid;gap:12px;grid-template-columns:1fr}
   @media(min-width:640px){.fgrid{grid-template-columns:1fr 1fr}}
   label{display:block;font-size:.85rem;color:var(--mut);margin-bottom:4px}
-  input[type=text],input[type=password],input[type=month],input[type=date],select{width:100%;padding:10px 12px;border-radius:8px;border:1px solid #333;background:#0a0a0a;color:var(--txt);font:inherit;transition:border-color .2s}
+  input[type=text],input[type=password],input[type=month],input[type=date],input[type=search],select{width:100%;padding:10px 12px;border-radius:8px;border:1px solid #333;background:#0a0a0a;color:var(--txt);font:inherit;transition:border-color .2s}
   input:focus,select:focus{outline:none;border-color:var(--red)}
   .checks{display:flex;flex-wrap:wrap;gap:8px}
   .checks label{display:flex;align-items:center;gap:6px;background:#0a0a0a;border:1px solid #333;padding:7px 10px;border-radius:8px;color:var(--txt);font-size:.85rem;margin:0;cursor:pointer}
@@ -304,7 +304,12 @@
   .b-edit{background:#333;color:#fff}
   .b-del{background:#3b1212;color:#f87171}
   .toolbar{display:flex;gap:12px;flex-wrap:wrap;align-items:center;justify-content:space-between;margin-bottom:14px}
-  .toolbar select{width:auto;min-width:200px}
+  .toolbar-filters{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+  .toolbar-filters input[type=search]{width:auto;min-width:220px}
+  .toolbar select{width:auto;min-width:170px}
+  .asistencia-chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+  .asistencia-chip{display:inline-flex;align-items:center;gap:8px;background:#111;border:1px solid #333;border-radius:999px;padding:6px 12px;font-size:.85rem}
+  .asistencia-chip button{background:none;border:0;color:#f87171;font-weight:700;cursor:pointer;padding:0 2px;font-size:1rem;line-height:1}
   .err{color:#f87171;font-size:.9rem;min-height:1.2em;margin-top:8px}
   .lock-card{max-width:380px;margin:0 auto;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:26px;backdrop-filter:blur(6px)}
   .muted{color:var(--mut);font-size:.9rem}
@@ -405,12 +410,12 @@
 <section id="aranceles">
   <div class="wrap">
     <h2 class="reveal">Aranceles 2026</h2>
-    <p class="sub reveal">Valores mensuales por disciplina.</p>
+    <p class="sub reveal">Valores mensuales por disciplina y promociones.</p>
     <div class="aranceles reveal" id="arancelesList"></div>
 
     <div class="promo reveal">
       <h3>Promociones</h3>
-      <p style="margin:0">$10 mil de descuento en cada actividad extra.</p>
+      <p style="margin:0"><strong>Promo familiar:</strong> $10.000 · Además, $10.000 de descuento en cada actividad extra.</p>
     </div>
 
     <div class="mp-box reveal">
@@ -458,32 +463,33 @@
   </div>
 </section>
 
-<!-- CONTROL DE ACCESO POR DNI -->
+<!-- CONTROL DE ACCESO POR DNI O NOMBRE -->
 <section id="acceso">
   <div class="wrap">
     <h2 class="reveal">Control de ingreso</h2>
-    <p class="sub reveal">Ingresá el número de DNI en el teclado y presioná Enter para verificar el pase.</p>
+    <p class="sub reveal">Ingresá el DNI o el nombre y apellido del alumno y presioná Enter para verificar el pase.</p>
 
     <div class="kiosk-box reveal">
       <form id="dniCheckForm">
-        <label for="dniInput">Número de DNI (sin puntos)</label>
+        <label for="dniInput">DNI o Nombre y Apellido</label>
         <div class="kiosk-input-row">
           <input
             type="text"
             id="dniInput"
             class="kiosk-input"
-            inputmode="numeric"
+            list="alumnosSugerencias"
             autocomplete="off"
-            placeholder="Ej. 40123456"
+            placeholder="Ej. 40123456 o Matías Mendoza"
           >
+          <datalist id="alumnosSugerencias"></datalist>
           <button type="submit" class="btn btn-red" id="dniCheckBtn">Verificar</button>
         </div>
       </form>
 
       <div id="dniResultBox" class="kiosk-status" aria-live="polite">
         <div class="kiosk-icon" id="dniResultIcon">—</div>
-        <div class="kiosk-title" id="dniResultTitle">Esperando DNI</div>
-        <div class="kiosk-detail" id="dniResultDetail">Escribí un número de documento y apretá Enter.</div>
+        <div class="kiosk-title" id="dniResultTitle">Esperando DNI o nombre</div>
+        <div class="kiosk-detail" id="dniResultDetail">Escribí un DNI o nombre y apretá Enter.</div>
       </div>
     </div>
   </div>
@@ -493,7 +499,7 @@
 <section id="alumnos">
   <div class="wrap">
     <h2>Administración</h2>
-    <p class="sub">Gestión de alumnos y control de Sparring.</p>
+    <p class="sub">Gestión de alumnos, asistencia diaria del dojo y control de Sparring.</p>
 
     <div id="lockView" class="lock-card">
       <label for="adminPass">Contraseña de administración</label>
@@ -503,6 +509,35 @@
     </div>
 
     <div id="adminView" class="hidden">
+      <!-- ASISTENCIA DIARIA DEL DOJO -->
+      <div class="panel" style="border-color:#22c55e">
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px">
+          <div>
+            <h3 style="color:#4ade80;margin-bottom:4px">Asistencia del día en el Dojo (<span id="asistenciaCount">0</span>)</h3>
+            <div id="asistenciaFechaInfo" class="muted">Alumnos que entrenan hoy.</div>
+          </div>
+          <button type="button" id="resetDiaBtn" class="btn btn-ghost" style="border-color:#5a1012;color:#f87171">Reiniciar nuevo día</button>
+        </div>
+
+        <form id="asistenciaForm" style="margin-top:14px">
+          <div class="kiosk-input-row" style="margin-top:0">
+            <input
+              type="text"
+              id="asistenciaInput"
+              list="alumnosSugerencias"
+              placeholder="Anotar alumno por nombre o DNI..."
+              autocomplete="off"
+              style="flex:1 1 220px"
+            >
+            <button type="submit" class="btn btn-red" style="padding:10px 18px;font-size:.85rem">Anotar presente</button>
+          </div>
+        </form>
+
+        <div id="asistenciaLista" class="asistencia-chips">
+          <span class="muted">Todavía no hay alumnos registrados hoy.</span>
+        </div>
+      </div>
+
       <!-- CONTROL DE SPARRING -->
       <div class="panel" style="border-color:var(--red)">
         <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;margin-bottom:16px">
@@ -588,11 +623,14 @@
       <div class="panel">
         <div class="toolbar">
           <h3 style="margin:0">Listado</h3>
-          <select id="filtroEstado">
-            <option value="todos">Todos</option>
-            <option value="aldia">Solo al día</option>
-            <option value="deuda">Solo con deuda</option>
-          </select>
+          <div class="toolbar-filters">
+            <input type="search" id="alumnoSearch" placeholder="Buscar por nombre o DNI...">
+            <select id="filtroEstado">
+              <option value="todos">Todos</option>
+              <option value="aldia">Solo al día</option>
+              <option value="deuda">Solo con deuda</option>
+            </select>
+          </div>
         </div>
         <div class="table-wrap">
           <table>
@@ -726,38 +764,60 @@
   const $ = (id) => document.getElementById(id);
   const fmt = (n) => '$' + Number(n).toLocaleString('es-AR');
   const hoy = new Date();
-  const MES_ACTUAL = `${hoy.getFullYear()}-${String(hoy.getMonth() + 1).padStart(2, '0')}`;
   const HOY_ISO = `${hoy.getFullYear()}-${String(hoy.getMonth() + 1).padStart(2, '0')}-${String(hoy.getDate()).padStart(2, '0')}`;
   const MESES = ['Enero','Febrero','Marzo','Abril','Mayo','Junio','Julio','Agosto','Septiembre','Octubre','Noviembre','Diciembre'];
-  const mesLegible = (ym) => {
-    if (!ym) return '—';
-    const parts = ym.split('-');
-    const mIdx = Number(parts[1]) - 1;
-    return MESES[mIdx] || ym;
-  };
-  const fechaPagoLegible = (ymd) => {
-    if (!ymd) return '—';
-    if (/^\d{2}\/\d{2}\/\d{4}$/.test(ymd)) {
-      const [d, m] = ymd.split('/').map(Number);
-      return MESES[m - 1] ? `${MESES[m - 1]} ${d}` : ymd;
+
+  function normalizarTexto(val) {
+    return String(val || '')
+      .normalize('NFD')
+      .replace(/[\u0300-\u036f]/g, '')
+      .toLowerCase()
+      .trim();
+  }
+
+  function parsearFechaPago(val) {
+    if (!val) return null;
+    const str = String(val).trim();
+    if (/^\d{4}-\d{2}-\d{2}/.test(str)) {
+      const [y, m, d] = str.slice(0, 10).split('-').map(Number);
+      return new Date(y, m - 1, d);
     }
-    const [y, m, d] = ymd.split('-').map(Number);
-    if (!m || !d) return mesLegible(ymd);
-    return `${MESES[m - 1]} ${d}`;
+    if (/^\d{2}\/\d{2}\/\d{4}$/.test(str)) {
+      const [d, m, y] = str.split('/').map(Number);
+      return new Date(y, m - 1, d);
+    }
+    if (/^\d{4}-\d{2}$/.test(str)) {
+      const [y, m] = str.split('-').map(Number);
+      return new Date(y, m - 1, 1);
+    }
+    return null;
+  }
+
+  function fechaVencimiento(ultimoPago) {
+    const pago = parsearFechaPago(ultimoPago);
+    if (!pago) return null;
+    return new Date(pago.getFullYear(), pago.getMonth() + 1, pago.getDate());
+  }
+
+  const fechaPagoLegible = (ymd) => {
+    const dObj = parsearFechaPago(ymd);
+    if (!dObj) return ymd || '—';
+    return `${MESES[dObj.getMonth()]} ${dObj.getDate()}`;
   };
+
   const newId = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
 
   function normalizarDni(val) {
     return String(val || '').replace(/\D+/g, '');
   }
 
+  // Está al día hasta exactamente 1 mes calendario desde la fecha de último pago
   function esPagoAlDia(ultimoPago) {
-    if (!ultimoPago) return false;
-    if (/^\d{2}\/\d{2}\/\d{4}$/.test(ultimoPago)) {
-      const [, m, y] = ultimoPago.split('/');
-      return `${y}-${m}` === MES_ACTUAL;
-    }
-    return String(ultimoPago).slice(0, 7) === MES_ACTUAL;
+    const vence = fechaVencimiento(ultimoPago);
+    if (!vence) return false;
+    const ahora = new Date();
+    const hoySinHora = new Date(ahora.getFullYear(), ahora.getMonth(), ahora.getDate());
+    return hoySinHora <= vence;
   }
 
   function btn(txt, cls, fn) {
@@ -772,6 +832,41 @@
   function calcCuota(acts) {
     const base = acts.reduce((s, a) => s + (PRECIO[a] || 0), 0);
     return acts.length > 1 ? base - DESCUENTO_EXTRA * (acts.length - 1) : base;
+  }
+
+  // ---------- Sonidos Web Audio API ----------
+  let audioCtx = null;
+  function reproducirSonido(tipo) {
+    try {
+      const Ctx = window.AudioContext || window.webkitAudioContext;
+      if (!Ctx) return;
+      if (!audioCtx) audioCtx = new Ctx();
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+
+      const ahora = audioCtx.currentTime;
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+
+      if (tipo === 'positivo') {
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(523.25, ahora); // Do5
+        osc.frequency.setValueAtTime(783.99, ahora + 0.11); // Sol5
+        gain.gain.setValueAtTime(0.25, ahora);
+        gain.gain.exponentialRampToValueAtTime(0.001, ahora + 0.34);
+        osc.start(ahora);
+        osc.stop(ahora + 0.35);
+      } else {
+        osc.type = 'sawtooth';
+        osc.frequency.setValueAtTime(175, ahora);
+        osc.frequency.linearRampToValueAtTime(115, ahora + 0.36);
+        gain.gain.setValueAtTime(0.24, ahora);
+        gain.gain.exponentialRampToValueAtTime(0.001, ahora + 0.38);
+        osc.start(ahora);
+        osc.stop(ahora + 0.4);
+      }
+    } catch (_) {}
   }
 
   function copiarCvu(notificar) {
@@ -900,6 +995,12 @@
     row.append(b, s);
     arancelesList.appendChild(row);
   });
+  const promoFamRow = document.createElement('div');
+  promoFamRow.className = 'arancel-row';
+  const promoFamB = document.createElement('b'); promoFamB.textContent = 'Promo familiar';
+  const promoFamS = document.createElement('span'); promoFamS.textContent = fmt(10000);
+  promoFamRow.append(promoFamB, promoFamS);
+  arancelesList.appendChild(promoFamRow);
 
   // ---------- Tienda ----------
   const tiendaGrid = $('tiendaGrid');
@@ -930,7 +1031,111 @@
     observe(card, i);
   });
 
-  // ---------- Control de Ingreso por DNI (Supabase) ----------
+  // ---------- Asistencia Diaria del Dojo ----------
+  let asistenciaDia = JSON.parse(localStorage.getItem('shogun_asistencia_dia') || 'null') || {
+    fecha: HOY_ISO,
+    presentes: []
+  };
+
+  function saveAsistenciaLocal() {
+    localStorage.setItem('shogun_asistencia_dia', JSON.stringify(asistenciaDia));
+  }
+
+  function registrarAsistenciaHoy(nombre, dni = '') {
+    const nombreLimpio = String(nombre || '').trim();
+    const dniLimpio = normalizarDni(dni);
+    if (!nombreLimpio && !dniLimpio) return;
+
+    const yaEsta = asistenciaDia.presentes.some((p) =>
+      (dniLimpio && p.dni && p.dni === dniLimpio) ||
+      (nombreLimpio && normalizarTexto(p.nombre) === normalizarTexto(nombreLimpio))
+    );
+    if (yaEsta) return;
+
+    const ahora = new Date();
+    const hora = `${String(ahora.getHours()).padStart(2, '0')}:${String(ahora.getMinutes()).padStart(2, '0')}`;
+    asistenciaDia.presentes.push({
+      id: newId(),
+      nombre: nombreLimpio || `DNI ${dniLimpio}`,
+      dni: dniLimpio,
+      hora
+    });
+    saveAsistenciaLocal();
+    renderAsistenciaDia();
+  }
+
+  function renderAsistenciaDia() {
+    const countEl = $('asistenciaCount');
+    const listaEl = $('asistenciaLista');
+    const fechaEl = $('asistenciaFechaInfo');
+    if (!countEl || !listaEl) return;
+
+    const lista = asistenciaDia.presentes || [];
+    countEl.textContent = lista.length;
+    if (fechaEl) fechaEl.textContent = `Registro del día (${asistenciaDia.fecha || HOY_ISO}).`;
+
+    listaEl.replaceChildren();
+    if (!lista.length) {
+      const span = document.createElement('span');
+      span.className = 'muted';
+      span.textContent = 'Todavía no hay alumnos registrados hoy.';
+      listaEl.appendChild(span);
+      return;
+    }
+
+    lista.forEach((p) => {
+      const chip = document.createElement('span');
+      chip.className = 'asistencia-chip';
+      chip.textContent = `${p.nombre} (${p.hora})`;
+
+      const rmBtn = document.createElement('button');
+      rmBtn.type = 'button';
+      rmBtn.title = 'Quitar';
+      rmBtn.textContent = '×';
+      rmBtn.addEventListener('click', () => {
+        asistenciaDia.presentes = asistenciaDia.presentes.filter(x => x.id !== p.id);
+        saveAsistenciaLocal();
+        renderAsistenciaDia();
+      });
+
+      chip.appendChild(rmBtn);
+      listaEl.appendChild(chip);
+    });
+  }
+
+  $('resetDiaBtn').addEventListener('click', () => {
+    const ahora = new Date();
+    asistenciaDia = {
+      fecha: `${ahora.getFullYear()}-${String(ahora.getMonth() + 1).padStart(2, '0')}-${String(ahora.getDate()).padStart(2, '0')} (${ahora.toLocaleTimeString('es-AR', { hour: '2-digit', minute: '2-digit' })})`,
+      presentes: []
+    };
+    saveAsistenciaLocal();
+    renderAsistenciaDia();
+  });
+
+  $('asistenciaForm').addEventListener('submit', (e) => {
+    e.preventDefault();
+    const raw = $('asistenciaInput').value.trim();
+    if (!raw) return;
+
+    const dniBuscado = normalizarDni(raw);
+    const nomBuscado = normalizarTexto(raw);
+    const match = students.find((st) => {
+      const stDni = normalizarDni(st.dni);
+      const stNom = normalizarTexto(st.nombre);
+      return (dniBuscado && stDni === dniBuscado) || (nomBuscado && stNom.includes(nomBuscado));
+    });
+
+    if (match) {
+      registrarAsistenciaHoy(match.nombre, match.dni);
+    } else {
+      registrarAsistenciaHoy(raw, dniBuscado);
+    }
+    $('asistenciaInput').value = '';
+    $('asistenciaInput').focus();
+  });
+
+  // ---------- Control de Ingreso por DNI o Nombre (Supabase) ----------
   let clearResultTimer = null;
 
   function setKioskState(state, icon, title, detail) {
@@ -944,46 +1149,88 @@
     $('dniResultDetail').textContent = detail;
   }
 
+  function actualizarSugerenciasAlumnos() {
+    const dl = $('alumnosSugerencias');
+    if (!dl) return;
+    dl.replaceChildren();
+    const vistos = new Set();
+    students.forEach((st) => {
+      const nom = (st.nombre || '').trim();
+      if (!nom || vistos.has(nom.toLowerCase())) return;
+      vistos.add(nom.toLowerCase());
+      const opt = document.createElement('option');
+      opt.value = nom;
+      dl.appendChild(opt);
+    });
+  }
+
   $('dniCheckForm').addEventListener('submit', async (e) => {
     e.preventDefault();
     const input = $('dniInput');
-    const dniLimpio = normalizarDni(input.value);
+    const consultaRaw = input.value.trim();
+    const dniLimpio = normalizarDni(consultaRaw);
+    const nombreLimpio = normalizarTexto(consultaRaw);
 
-    if (!dniLimpio) {
-      setKioskState('err', '✕', 'DNI inválido', 'Ingresá un número de documento válido.');
+    if (!dniLimpio && !nombreLimpio) {
+      reproducirSonido('negativo');
+      setKioskState('err', '✕', 'Dato inválido', 'Ingresá un DNI o nombre y apellido.');
       input.value = '';
       input.focus();
       return;
     }
 
-    setKioskState('', '•••', 'Consultando...', `Verificando DNI ${dniLimpio}`);
+    setKioskState('', '•••', 'Consultando...', `Verificando "${consultaRaw}"`);
 
+    let registros = [];
     const { data, error } = await _supabase
       .from('Alumnos')
       .select('*');
 
-    if (error) {
-      console.error('Error verificando DNI en Supabase:', error);
+    if (!error && Array.isArray(data)) {
+      registros = data.map((row) => ({
+        nombre: row['Nombre'] ?? row.nombre ?? 'Alumno',
+        dni: normalizarDni(row['dni'] ?? row['DNI'] ?? row.dni ?? ''),
+        ultimoPago: row['Ultimo pago'] ?? row.ultimoPago ?? ''
+      }));
+    } else if (students.length) {
+      registros = students.map((st) => ({
+        nombre: st.nombre || 'Alumno',
+        dni: normalizarDni(st.dni),
+        ultimoPago: st.ultimoPago || ''
+      }));
+    } else {
+      reproducirSonido('negativo');
       setKioskState('err', '✕', 'Error de conexión', 'No se pudo consultar la base de datos.');
       input.value = '';
       input.focus();
       return;
     }
 
-    const match = (Array.isArray(data) ? data : []).find((row) => {
-      const rowDni = normalizarDni(row['dni'] ?? row['DNI'] ?? row.dni ?? '');
-      return rowDni && rowDni === dniLimpio;
-    });
+    let match = null;
+    if (dniLimpio) {
+      match = registros.find((r) => r.dni && r.dni === dniLimpio);
+    }
+    if (!match && nombreLimpio) {
+      match = registros.find((r) => normalizarTexto(r.nombre) === nombreLimpio) ||
+              registros.find((r) => normalizarTexto(r.nombre).includes(nombreLimpio));
+    }
 
     if (!match) {
-      setKioskState('err', '✕', 'DENEGADO', `El DNI ${dniLimpio} no figura registrado.`);
+      reproducirSonido('negativo');
+      setKioskState('err', '✕', 'DENEGADO', `"${consultaRaw}" no figura registrado.`);
     } else {
-      const nombreAlumno = match['Nombre'] ?? match.nombre ?? 'Alumno';
-      const ultimoPago = match['Ultimo pago'] ?? match.ultimoPago ?? '';
+      const nombreAlumno = match.nombre || 'Alumno';
+      const ultimoPago = match.ultimoPago || '';
+      const vence = fechaVencimiento(ultimoPago);
+      const venceTexto = vence ? vence.toLocaleDateString('es-AR') : '—';
+
       if (esPagoAlDia(ultimoPago)) {
-        setKioskState('ok', '✓', 'APROBADO', `${nombreAlumno} · Cuota al día`);
+        reproducirSonido('positivo');
+        registrarAsistenciaHoy(nombreAlumno, match.dni);
+        setKioskState('ok', '✓', 'APROBADO', `${nombreAlumno} · Cuota al día (vence ${venceTexto})`);
       } else {
-        setKioskState('err', '✕', 'DENEGADO', `${nombreAlumno} · Cuota pendiente (último pago: ${fechaPagoLegible(ultimoPago)})`);
+        reproducirSonido('negativo');
+        setKioskState('err', '✕', 'DENEGADO', `${nombreAlumno} · Cuota vencida (venció ${venceTexto})`);
       }
     }
 
@@ -992,7 +1239,7 @@
 
     if (clearResultTimer) clearTimeout(clearResultTimer);
     clearResultTimer = setTimeout(() => {
-      setKioskState('', '—', 'Esperando DNI', 'Escribí un número de documento y apretá Enter.');
+      setKioskState('', '—', 'Esperando DNI o nombre', 'Escribí un DNI o nombre y apretá Enter.');
     }, 5000);
   });
 
@@ -1164,9 +1411,11 @@
 
   let students = JSON.parse(localStorage.getItem('shogun_students') || '[]');
   let editingId = null;
+  actualizarSugerenciasAlumnos();
 
   function saveStudentsLocal() {
     localStorage.setItem('shogun_students', JSON.stringify(students));
+    actualizarSugerenciasAlumnos();
   }
 
   function estaAlDia(st) {
@@ -1243,6 +1492,7 @@
   });
 
   $('filtroEstado').addEventListener('change', renderStudents);
+  $('alumnoSearch').addEventListener('input', renderStudents);
 
   function renderStudents() {
     if (!session) return;
@@ -1257,9 +1507,17 @@
     $('stCobrado').textContent = fmt(cobradoMes);
 
     const filtro = $('filtroEstado').value;
+    const queryNom = normalizarTexto($('alumnoSearch')?.value || '');
+    const queryDni = normalizarDni($('alumnoSearch')?.value || '');
+
     const list = students.filter((st) => {
-      if (filtro === 'aldia') return estaAlDia(st);
-      if (filtro === 'deuda') return !estaAlDia(st);
+      if (filtro === 'aldia' && !estaAlDia(st)) return false;
+      if (filtro === 'deuda' && estaAlDia(st)) return false;
+      if (queryNom || queryDni) {
+        const matchNom = queryNom && normalizarTexto(st.nombre).includes(queryNom);
+        const matchDni = queryDni && normalizarDni(st.dni).includes(queryDni);
+        return matchNom || matchDni;
+      }
       return true;
     });
 
@@ -1383,10 +1641,12 @@
   }
 
   function renderAll() {
+    renderAsistenciaDia();
     cargarSparringSupabase();
     cargarAlumnosSupabase();
   }
 
+  renderAsistenciaDia();
   setLocked(!session);
   if (session) {
     renderAll();
