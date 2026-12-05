@@ -307,8 +307,12 @@
   .toolbar-filters{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
   .toolbar-filters input[type=search]{width:auto;min-width:220px}
   .toolbar select{width:auto;min-width:170px}
+  .asistencia-row{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+  .asistencia-row input{flex:1 1 220px}
+  .asistencia-row select{width:auto;min-width:165px}
   .asistencia-chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
   .asistencia-chip{display:inline-flex;align-items:center;gap:8px;background:#111;border:1px solid #333;border-radius:999px;padding:6px 12px;font-size:.85rem}
+  .asistencia-chip .act-tag{color:#4ade80;font-weight:700}
   .asistencia-chip button{background:none;border:0;color:#f87171;font-weight:700;cursor:pointer;padding:0 2px;font-size:1rem;line-height:1}
   .err{color:#f87171;font-size:.9rem;min-height:1.2em;margin-top:8px}
   .lock-card{max-width:380px;margin:0 auto;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:26px;backdrop-filter:blur(6px)}
@@ -399,7 +403,7 @@
           <tr><td class="disc">Boxeo</td><td>Martes y jueves</td><td>18:00 a 19:00</td></tr>
           <tr><td class="disc">MMA Infantiles (5 a 14 años)</td><td>Martes y jueves</td><td>19:00 a 20:00</td></tr>
           <tr><td class="disc">Preparación física (FCT)</td><td>Lunes a viernes</td><td>08:00 a 11:00 y 17:00 a 21:00 (clases de 1 hora)</td></tr>
-          <tr><td class="disc">Sparring MMA</td><td>Sábados</td><td>16:00 a 18:00</td></tr>
+          <tr><td class="disc">Sparring MMA</td><td>Sábados</td><td>17:30 a 19:30</td></tr>
         </tbody>
       </table>
     </div>
@@ -467,11 +471,11 @@
 <section id="acceso">
   <div class="wrap">
     <h2 class="reveal">Control de ingreso</h2>
-    <p class="sub reveal">Ingresá el DNI o el nombre y apellido del alumno y presioná Enter para verificar el pase.</p>
+    <p class="sub reveal">Ingresá el nombre o DNI del alumno y presioná Enter para verificar el pase.</p>
 
     <div class="kiosk-box reveal">
       <form id="dniCheckForm">
-        <label for="dniInput">DNI o Nombre y Apellido</label>
+        <label for="dniInput">Nombre o DNI</label>
         <div class="kiosk-input-row">
           <input
             type="text"
@@ -479,7 +483,7 @@
             class="kiosk-input"
             list="alumnosSugerencias"
             autocomplete="off"
-            placeholder="Ej. 40123456 o Matías Mendoza"
+            placeholder="Nombre o DNI"
           >
           <datalist id="alumnosSugerencias"></datalist>
           <button type="submit" class="btn btn-red" id="dniCheckBtn">Verificar</button>
@@ -488,8 +492,8 @@
 
       <div id="dniResultBox" class="kiosk-status" aria-live="polite">
         <div class="kiosk-icon" id="dniResultIcon">—</div>
-        <div class="kiosk-title" id="dniResultTitle">Esperando DNI o nombre</div>
-        <div class="kiosk-detail" id="dniResultDetail">Escribí un DNI o nombre y apretá Enter.</div>
+        <div class="kiosk-title" id="dniResultTitle">Esperando nombre o DNI</div>
+        <div class="kiosk-detail" id="dniResultDetail">Escribí un nombre o DNI y apretá Enter.</div>
       </div>
     </div>
   </div>
@@ -519,16 +523,23 @@
           <button type="button" id="resetDiaBtn" class="btn btn-ghost" style="border-color:#5a1012;color:#f87171">Reiniciar nuevo día</button>
         </div>
 
-        <form id="asistenciaForm" style="margin-top:14px">
-          <div class="kiosk-input-row" style="margin-top:0">
+        <form id="asistenciaForm">
+          <div class="asistencia-row">
             <input
               type="text"
               id="asistenciaInput"
               list="alumnosSugerencias"
               placeholder="Anotar alumno por nombre o DNI..."
               autocomplete="off"
-              style="flex:1 1 220px"
             >
+            <select id="asistenciaActividad" aria-label="Actividad de asistencia">
+              <option value="MMA">MMA</option>
+              <option value="Luta Livre">Luta Livre</option>
+              <option value="Muay Thai">Muay Thai</option>
+              <option value="Boxeo">Boxeo</option>
+              <option value="MMA Infantiles">MMA Infantiles</option>
+              <option value="Funcional FCT">Funcional FCT</option>
+            </select>
             <button type="submit" class="btn btn-red" style="padding:10px 18px;font-size:.85rem">Anotar presente</button>
           </div>
         </form>
@@ -542,7 +553,7 @@
       <div class="panel" style="border-color:var(--red)">
         <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;margin-bottom:16px">
           <div>
-            <h3 style="color:var(--red)">Control de Sparring (Sábados)</h3>
+            <h3 style="color:var(--red)">Control de Sparring (Sábados · 17:30 a 19:30)</h3>
             <div id="sparringFechaInfo" class="muted" style="margin-top:4px">Sesión actual no iniciada.</div>
           </div>
           <button type="button" id="resetSparringBtn" class="btn btn-ghost" style="border-color:#5a1012;color:#f87171">Iniciar nuevo sábado</button>
@@ -563,7 +574,10 @@
               </select>
             </div>
           </div>
-          <button type="submit" class="btn btn-red" style="margin-top:12px">Registrar asistencia</button>
+          <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:12px">
+            <button type="submit" class="btn btn-red" id="spSaveBtn">Registrar asistencia</button>
+            <button type="button" class="btn btn-ghost hidden" id="spCancelEditBtn">Cancelar edición</button>
+          </div>
         </form>
 
         <div class="stats" style="grid-template-columns:repeat(2,1fr);margin-bottom:16px">
@@ -811,7 +825,6 @@
     return String(val || '').replace(/\D+/g, '');
   }
 
-  // Está al día hasta exactamente 1 mes calendario desde la fecha de último pago
   function esPagoAlDia(ultimoPago) {
     const vence = fechaVencimiento(ultimoPago);
     if (!vence) return false;
@@ -851,8 +864,8 @@
 
       if (tipo === 'positivo') {
         osc.type = 'sine';
-        osc.frequency.setValueAtTime(523.25, ahora); // Do5
-        osc.frequency.setValueAtTime(783.99, ahora + 0.11); // Sol5
+        osc.frequency.setValueAtTime(523.25, ahora);
+        osc.frequency.setValueAtTime(783.99, ahora + 0.11);
         gain.gain.setValueAtTime(0.25, ahora);
         gain.gain.exponentialRampToValueAtTime(0.001, ahora + 0.34);
         osc.start(ahora);
@@ -1041,25 +1054,32 @@
     localStorage.setItem('shogun_asistencia_dia', JSON.stringify(asistenciaDia));
   }
 
-  function registrarAsistenciaHoy(nombre, dni = '') {
+  function registrarAsistenciaHoy(nombre, dni = '', actividad = '') {
     const nombreLimpio = String(nombre || '').trim();
     const dniLimpio = normalizarDni(dni);
     if (!nombreLimpio && !dniLimpio) return;
 
-    const yaEsta = asistenciaDia.presentes.some((p) =>
+    const actElegida = actividad || $('asistenciaActividad')?.value || 'MMA';
+    const yaIdx = asistenciaDia.presentes.findIndex((p) =>
       (dniLimpio && p.dni && p.dni === dniLimpio) ||
       (nombreLimpio && normalizarTexto(p.nombre) === normalizarTexto(nombreLimpio))
     );
-    if (yaEsta) return;
 
     const ahora = new Date();
     const hora = `${String(ahora.getHours()).padStart(2, '0')}:${String(ahora.getMinutes()).padStart(2, '0')}`;
-    asistenciaDia.presentes.push({
-      id: newId(),
-      nombre: nombreLimpio || `DNI ${dniLimpio}`,
-      dni: dniLimpio,
-      hora
-    });
+
+    if (yaIdx !== -1) {
+      asistenciaDia.presentes[yaIdx].actividad = actElegida;
+      asistenciaDia.presentes[yaIdx].hora = hora;
+    } else {
+      asistenciaDia.presentes.push({
+        id: newId(),
+        nombre: nombreLimpio || `DNI ${dniLimpio}`,
+        dni: dniLimpio,
+        actividad: actElegida,
+        hora
+      });
+    }
     saveAsistenciaLocal();
     renderAsistenciaDia();
   }
@@ -1086,7 +1106,16 @@
     lista.forEach((p) => {
       const chip = document.createElement('span');
       chip.className = 'asistencia-chip';
-      chip.textContent = `${p.nombre} (${p.hora})`;
+
+      const nomSpan = document.createElement('span');
+      nomSpan.textContent = `${p.nombre} · `;
+
+      const actSpan = document.createElement('span');
+      actSpan.className = 'act-tag';
+      actSpan.textContent = p.actividad || 'MMA';
+
+      const horaSpan = document.createElement('span');
+      horaSpan.textContent = ` (${p.hora})`;
 
       const rmBtn = document.createElement('button');
       rmBtn.type = 'button';
@@ -1098,7 +1127,7 @@
         renderAsistenciaDia();
       });
 
-      chip.appendChild(rmBtn);
+      chip.append(nomSpan, actSpan, horaSpan, rmBtn);
       listaEl.appendChild(chip);
     });
   }
@@ -1116,6 +1145,7 @@
   $('asistenciaForm').addEventListener('submit', (e) => {
     e.preventDefault();
     const raw = $('asistenciaInput').value.trim();
+    const actividad = $('asistenciaActividad').value;
     if (!raw) return;
 
     const dniBuscado = normalizarDni(raw);
@@ -1127,9 +1157,9 @@
     });
 
     if (match) {
-      registrarAsistenciaHoy(match.nombre, match.dni);
+      registrarAsistenciaHoy(match.nombre, match.dni, actividad);
     } else {
-      registrarAsistenciaHoy(raw, dniBuscado);
+      registrarAsistenciaHoy(raw, dniBuscado, actividad);
     }
     $('asistenciaInput').value = '';
     $('asistenciaInput').focus();
@@ -1173,7 +1203,7 @@
 
     if (!dniLimpio && !nombreLimpio) {
       reproducirSonido('negativo');
-      setKioskState('err', '✕', 'Dato inválido', 'Ingresá un DNI o nombre y apellido.');
+      setKioskState('err', '✕', 'Dato inválido', 'Ingresá un nombre o DNI.');
       input.value = '';
       input.focus();
       return;
@@ -1223,11 +1253,16 @@
       const ultimoPago = match.ultimoPago || '';
       const vence = fechaVencimiento(ultimoPago);
       const venceTexto = vence ? vence.toLocaleDateString('es-AR') : '—';
+      const stLocal = students.find(s =>
+        (match.dni && normalizarDni(s.dni) === match.dni) ||
+        normalizarTexto(s.nombre) === normalizarTexto(nombreAlumno)
+      );
+      const actAlumno = stLocal?.acts?.[0] || 'MMA';
 
       if (esPagoAlDia(ultimoPago)) {
         reproducirSonido('positivo');
-        registrarAsistenciaHoy(nombreAlumno, match.dni);
-        setKioskState('ok', '✓', 'APROBADO', `${nombreAlumno} · Cuota al día (vence ${venceTexto})`);
+        registrarAsistenciaHoy(nombreAlumno, match.dni, actAlumno);
+        setKioskState('ok', '✓', 'APROBADO', `${nombreAlumno} · ${actAlumno} · Cuota al día (vence ${venceTexto})`);
       } else {
         reproducirSonido('negativo');
         setKioskState('err', '✕', 'DENEGADO', `${nombreAlumno} · Cuota vencida (venció ${venceTexto})`);
@@ -1239,7 +1274,7 @@
 
     if (clearResultTimer) clearTimeout(clearResultTimer);
     clearResultTimer = setTimeout(() => {
-      setKioskState('', '—', 'Esperando DNI o nombre', 'Escribí un DNI o nombre y apretá Enter.');
+      setKioskState('', '—', 'Esperando nombre o DNI', 'Escribí un nombre o DNI y apretá Enter.');
     }, 5000);
   });
 
@@ -1273,10 +1308,20 @@
 
   // ---------- Control de Sparring (Supabase + localStorage) ----------
   let sparringState = JSON.parse(localStorage.getItem('shogun_sparring') || 'null') || { diaId: null, fechaTexto: '', asistentes: [] };
+  let editingSparringId = null;
 
   function saveSparringLocal() {
     localStorage.setItem('shogun_sparring', JSON.stringify(sparringState));
   }
+
+  function resetSparringForm() {
+    editingSparringId = null;
+    $('spSaveBtn').textContent = 'Registrar asistencia';
+    $('spCancelEditBtn').classList.add('hidden');
+    $('sparringForm').reset();
+  }
+
+  $('spCancelEditBtn').addEventListener('click', resetSparringForm);
 
   async function cargarSparringSupabase() {
     if (!session) return;
@@ -1315,7 +1360,7 @@
       return;
     }
 
-    info.textContent = 'Sesión activa: Sábado ' + sparringState.fechaTexto;
+    info.textContent = 'Sesión activa: Sábado ' + sparringState.fechaTexto + ' (17:30 a 19:30)';
     const totalMonto = sparringState.asistentes.reduce(
       (s, x) => s + (x.monto || TARIFA_SPARRING[x.tipo]?.precio || 0),
       0
@@ -1341,12 +1386,24 @@
       const tdCat = document.createElement('td'); tdCat.textContent = TARIFA_SPARRING[as.tipo]?.label || as.tipo;
       const tdMon = document.createElement('td'); tdMon.textContent = fmt(as.monto || TARIFA_SPARRING[as.tipo]?.precio || 0);
       const tdAct = document.createElement('td'); tdAct.className = 'acts';
+
+      const editB = btn('Editar', 'b-edit', () => {
+        editingSparringId = as.id;
+        $('spNombre').value = as.nombre || '';
+        $('spTipo').value = as.tipo || 'alumno';
+        $('spSaveBtn').textContent = 'Guardar cambio';
+        $('spCancelEditBtn').classList.remove('hidden');
+        $('spNombre').focus();
+      });
+
       const delB = btn('Quitar', 'b-del', () => {
+        if (editingSparringId === as.id) resetSparringForm();
         sparringState.asistentes = sparringState.asistentes.filter(x => x.id !== as.id);
         saveSparringLocal();
         renderSparring();
       });
-      tdAct.appendChild(delB);
+
+      tdAct.append(editB, delB);
       tr.append(tdNom, tdCat, tdMon, tdAct);
       body.appendChild(tr);
     });
@@ -1354,6 +1411,8 @@
 
   $('resetSparringBtn').addEventListener('click', () => {
     const ahora = new Date();
+    editingSparringId = null;
+    resetSparringForm();
     sparringState = {
       diaId: `sab_${ahora.getFullYear()}_${ahora.getMonth() + 1}_${ahora.getDate()}_${Date.now()}`,
       fechaTexto: `${String(ahora.getDate()).padStart(2,'0')}/${String(ahora.getMonth()+1).padStart(2,'0')}/${ahora.getFullYear()}`,
@@ -1376,9 +1435,19 @@
     }
 
     const monto = TARIFA_SPARRING[tipo]?.precio || 0;
-    sparringState.asistentes.push({ id: newId(), nombre, tipo, monto });
+
+    if (editingSparringId !== null) {
+      const idx = sparringState.asistentes.findIndex(x => x.id === editingSparringId);
+      if (idx !== -1) {
+        sparringState.asistentes[idx] = { ...sparringState.asistentes[idx], nombre, tipo, monto };
+      }
+      resetSparringForm();
+    } else {
+      sparringState.asistentes.push({ id: newId(), nombre, tipo, monto });
+      $('sparringForm').reset();
+    }
+
     saveSparringLocal();
-    $('sparringForm').reset();
     renderSparring();
   });
 
