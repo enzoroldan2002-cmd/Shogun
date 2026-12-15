@@ -741,6 +741,32 @@
   ];
   const PRECIO = Object.fromEntries(ACTIVIDADES.map(a => [a.nombre, a.precio]));
 
+  // Días de cursada según horarios del dojo (0=Dom, 1=Lun, 2=Mar, 3=Mié, 4=Jue, 5=Vie, 6=Sáb)
+  const ACTIVIDADES_POR_DIA = {
+    0: [],
+    1: ['MMA', 'Muay Thai', 'Funcional FCT'],
+    2: ['Luta Livre', 'Boxeo', 'MMA Infantiles', 'Funcional FCT'],
+    3: ['MMA', 'Muay Thai', 'Funcional FCT'],
+    4: ['Luta Livre', 'Boxeo', 'MMA Infantiles', 'Funcional FCT'],
+    5: ['MMA', 'Muay Thai', 'Funcional FCT'],
+    6: ['Sparring MMA']
+  };
+
+  function filtrarActividadesPorDia(acts, fecha = new Date()) {
+    const arr = Array.isArray(acts)
+      ? acts.map(a => String(a || '').trim()).filter(Boolean)
+      : String(acts || '').split(',').map(a => a.trim()).filter(Boolean);
+
+    const dia = fecha.getDay();
+    const permitidasHoy = new Set(ACTIVIDADES_POR_DIA[dia] || []);
+    const filtradas = arr.filter(act => permitidasHoy.has(act));
+
+    if (dia === 6 && !filtradas.length && arr.some(a => normalizarTexto(a).includes('mma'))) {
+      return ['Sparring MMA'];
+    }
+    return filtradas;
+  }
+
   const CLASES = [
     { nombre: 'MMA', desc: 'Lun, mié y vie 10:00 y 20:00', precio: 55000 },
     { nombre: 'Muay Thai - K1', desc: 'Lun, mié y vie 19:00', precio: 45000 },
@@ -861,11 +887,10 @@
       master.connect(audioCtx.destination);
 
       if (tipo === 'positivo') {
-        // Fanfarria/timbre ascendente brillante de 3 notas con armónicos para atravesar música
         const notas = [
-          { f: 659.25, t: 0.00, d: 0.14 },  // E5
-          { f: 880.00, t: 0.11, d: 0.15 },  // A5
-          { f: 1318.51, t: 0.22, d: 0.34 }  // E6
+          { f: 659.25, t: 0.00, d: 0.14 },
+          { f: 880.00, t: 0.11, d: 0.15 },
+          { f: 1318.51, t: 0.22, d: 0.34 }
         ];
         notas.forEach(({ f, t, d }) => {
           const osc1 = audioCtx.createOscillator();
@@ -895,7 +920,6 @@
           osc2.stop(ahora + t + d + 0.02);
         });
       } else {
-        // Doble bocina/alarma grave y áspera de rechazo (muy audible sobre música)
         const pulsos = [
           { f1: 165, f2: 155, t: 0.00, d: 0.24 },
           { f1: 140, f2: 110, t: 0.28, d: 0.36 }
@@ -1116,15 +1140,16 @@
     const arr = Array.isArray(acts)
       ? acts.map(a => String(a || '').trim()).filter(Boolean)
       : String(acts || '').split(',').map(a => a.trim()).filter(Boolean);
-    return arr.length ? arr.join(', ') : 'Sin actividades asignadas';
+    return arr.length ? arr.join(', ') : 'Sin clase programada hoy';
   }
 
   function registrarAsistenciaHoy(nombre, dni = '', actividades = []) {
     const nombreLimpio = String(nombre || '').trim();
     const dniLimpio = normalizarDni(dni);
-    if (!nombreLimpio && !dniLimpio) return;
+    if (!nombreLimpio && !dniLimpio) return [];
 
-    const actsTexto = formatearActividadesTexto(actividades);
+    const actsHoy = filtrarActividadesPorDia(actividades, new Date());
+    const actsTexto = formatearActividadesTexto(actsHoy);
     const yaIdx = asistenciaDia.presentes.findIndex((p) =>
       (dniLimpio && p.dni && p.dni === dniLimpio) ||
       (nombreLimpio && normalizarTexto(p.nombre) === normalizarTexto(nombreLimpio))
@@ -1147,6 +1172,7 @@
     }
     saveAsistenciaLocal(true);
     renderAsistenciaDia();
+    return actsHoy;
   }
 
   function renderAsistenciaDia() {
@@ -1177,7 +1203,7 @@
 
       const actSpan = document.createElement('span');
       actSpan.className = 'act-tag';
-      actSpan.textContent = p.actividades || p.actividad || 'Sin actividades asignadas';
+      actSpan.textContent = p.actividades || p.actividad || 'Sin clase programada hoy';
 
       const horaSpan = document.createElement('span');
       horaSpan.textContent = ` (${p.hora})`;
@@ -1356,7 +1382,8 @@
         normalizarTexto(s.nombre) === normalizarTexto(nombreAlumno)
       );
       const actsAlumno = (match.acts && match.acts.length) ? match.acts : (stLocal?.acts || []);
-      const actsTexto = formatearActividadesTexto(actsAlumno);
+      const actsHoy = filtrarActividadesPorDia(actsAlumno, new Date());
+      const actsTexto = actsHoy.length ? actsHoy.join(', ') : formatearActividadesTexto(actsAlumno);
 
       if (esPagoAlDia(ultimoPago)) {
         reproducirSonido('positivo');
