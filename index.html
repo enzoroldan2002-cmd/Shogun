@@ -846,7 +846,7 @@
     return acts.length > 1 ? base - DESCUENTO_EXTRA * (acts.length - 1) : base;
   }
 
-  // ---------- Sonidos Web Audio API ----------
+  // ---------- Sonidos Web Audio API (Alta potencia para ambiente de gimnasio) ----------
   let audioCtx = null;
   function reproducirSonido(tipo) {
     try {
@@ -856,27 +856,84 @@
       if (audioCtx.state === 'suspended') audioCtx.resume();
 
       const ahora = audioCtx.currentTime;
-      const osc = audioCtx.createOscillator();
-      const gain = audioCtx.createGain();
-      osc.connect(gain);
-      gain.connect(audioCtx.destination);
+      const comp = audioCtx.createDynamicsCompressor();
+      comp.threshold.setValueAtTime(-12, ahora);
+      comp.knee.setValueAtTime(10, ahora);
+      comp.ratio.setValueAtTime(8, ahora);
+      comp.attack.setValueAtTime(0.003, ahora);
+      comp.release.setValueAtTime(0.15, ahora);
+
+      const master = audioCtx.createGain();
+      master.gain.setValueAtTime(1.0, ahora);
+      comp.connect(master);
+      master.connect(audioCtx.destination);
 
       if (tipo === 'positivo') {
-        osc.type = 'sine';
-        osc.frequency.setValueAtTime(523.25, ahora);
-        osc.frequency.setValueAtTime(783.99, ahora + 0.11);
-        gain.gain.setValueAtTime(0.25, ahora);
-        gain.gain.exponentialRampToValueAtTime(0.001, ahora + 0.34);
-        osc.start(ahora);
-        osc.stop(ahora + 0.35);
+        // Fanfarria/timbre ascendente brillante de 3 notas con armónicos para atravesar música
+        const notas = [
+          { f: 659.25, t: 0.00, d: 0.14 },  // E5
+          { f: 880.00, t: 0.11, d: 0.15 },  // A5
+          { f: 1318.51, t: 0.22, d: 0.34 }  // E6
+        ];
+        notas.forEach(({ f, t, d }) => {
+          const osc1 = audioCtx.createOscillator();
+          const osc2 = audioCtx.createOscillator();
+          const g = audioCtx.createGain();
+
+          osc1.type = 'triangle';
+          osc2.type = 'square';
+          osc1.frequency.setValueAtTime(f, ahora + t);
+          osc2.frequency.setValueAtTime(f * 2, ahora + t);
+
+          const g2 = audioCtx.createGain();
+          g2.gain.setValueAtTime(0.35, ahora + t);
+          osc2.connect(g2);
+
+          g.gain.setValueAtTime(0.001, ahora + t);
+          g.gain.linearRampToValueAtTime(0.95, ahora + t + 0.015);
+          g.gain.exponentialRampToValueAtTime(0.001, ahora + t + d);
+
+          osc1.connect(g);
+          g2.connect(g);
+          g.connect(comp);
+
+          osc1.start(ahora + t);
+          osc2.start(ahora + t);
+          osc1.stop(ahora + t + d + 0.02);
+          osc2.stop(ahora + t + d + 0.02);
+        });
       } else {
-        osc.type = 'sawtooth';
-        osc.frequency.setValueAtTime(175, ahora);
-        osc.frequency.linearRampToValueAtTime(115, ahora + 0.36);
-        gain.gain.setValueAtTime(0.24, ahora);
-        gain.gain.exponentialRampToValueAtTime(0.001, ahora + 0.38);
-        osc.start(ahora);
-        osc.stop(ahora + 0.4);
+        // Doble bocina/alarma grave y áspera de rechazo (muy audible sobre música)
+        const pulsos = [
+          { f1: 165, f2: 155, t: 0.00, d: 0.24 },
+          { f1: 140, f2: 110, t: 0.28, d: 0.36 }
+        ];
+        pulsos.forEach(({ f1, f2, t, d }) => {
+          const osc1 = audioCtx.createOscillator();
+          const osc2 = audioCtx.createOscillator();
+          const g = audioCtx.createGain();
+
+          osc1.type = 'sawtooth';
+          osc2.type = 'square';
+          osc1.frequency.setValueAtTime(f1, ahora + t);
+          osc1.frequency.linearRampToValueAtTime(f2, ahora + t + d);
+          osc2.frequency.setValueAtTime(f1 * 1.5, ahora + t);
+          osc2.frequency.linearRampToValueAtTime(f2 * 1.5, ahora + t + d);
+
+          g.gain.setValueAtTime(0.001, ahora + t);
+          g.gain.linearRampToValueAtTime(0.95, ahora + t + 0.015);
+          g.gain.setValueAtTime(0.9, ahora + t + d - 0.04);
+          g.gain.exponentialRampToValueAtTime(0.001, ahora + t + d);
+
+          osc1.connect(g);
+          osc2.connect(g);
+          g.connect(comp);
+
+          osc1.start(ahora + t);
+          osc2.start(ahora + t);
+          osc1.stop(ahora + t + d + 0.02);
+          osc2.stop(ahora + t + d + 0.02);
+        });
       }
     } catch (_) {}
   }
@@ -1477,11 +1534,23 @@
   }
   updateCuotaPreview();
 
-  let students = JSON.parse(localStorage.getItem('shogun_students') || '[]');
+  function deduplicarAlumnos(lista) {
+    const vistos = new Set();
+    return (Array.isArray(lista) ? lista : []).filter((st) => {
+      const clave = st.dbId != null ? `db_${st.dbId}` : `local_${st.id}`;
+      if (vistos.has(clave)) return false;
+      vistos.add(clave);
+      return true;
+    });
+  }
+
+  let students = deduplicarAlumnos(JSON.parse(localStorage.getItem('shogun_students') || '[]'));
   let editingId = null;
+  let guardandoAlumno = false;
   actualizarSugerenciasAlumnos();
 
   function saveStudentsLocal() {
+    students = deduplicarAlumnos(students);
     localStorage.setItem('shogun_students', JSON.stringify(students));
     actualizarSugerenciasAlumnos();
   }
@@ -1506,6 +1575,8 @@
 
   $('studentForm').addEventListener('submit', async (e) => {
     e.preventDefault();
+    if (guardandoAlumno) return;
+
     const nombre = $('sNombre').value.trim();
     const dni = normalizarDni($('sDni').value);
     const acts = getSelectedActs();
@@ -1515,48 +1586,64 @@
     if (!acts.length) { $('formErr').textContent = 'Seleccioná al menos una actividad.'; return; }
     $('formErr').textContent = '';
 
-    const cuota = calcCuota(acts);
+    guardandoAlumno = true;
+    const saveBtn = $('saveBtn');
+    const prevBtnTxt = saveBtn.textContent;
+    saveBtn.disabled = true;
+    saveBtn.textContent = 'Guardando...';
 
-    if (editingId) {
-      const idx = students.findIndex(x => x.id === editingId);
-      if (idx !== -1) {
-        students[idx] = { ...students[idx], nombre, dni, acts, cuota, ultimoPago };
-        const dbId = students[idx].dbId;
-        if (dbId) {
-          const { data: updatedRow, error } = await _supabase
-            .from('Alumnos')
-            .update({ 'Nombre': nombre, 'dni': dni || null, 'Ultimo pago': ultimoPago || null })
-            .eq('id', dbId)
-            .select()
-            .single();
-          if (error) {
-            console.error('Error actualizando en Alumnos:', error);
-            $('formErr').textContent = 'Error al actualizar en Supabase: ' + error.message;
-          } else if (updatedRow) {
-            students[idx].dni = normalizarDni(updatedRow['dni'] ?? updatedRow['DNI'] ?? updatedRow.dni ?? dni);
+    try {
+      const cuota = calcCuota(acts);
+
+      if (editingId) {
+        const idx = students.findIndex(x => x.id === editingId);
+        if (idx !== -1) {
+          students[idx] = { ...students[idx], nombre, dni, acts, cuota, ultimoPago };
+          const dbId = students[idx].dbId;
+          if (dbId) {
+            const { data: updatedRow, error } = await _supabase
+              .from('Alumnos')
+              .update({ 'Nombre': nombre, 'dni': dni || null, 'Ultimo pago': ultimoPago || null })
+              .eq('id', dbId)
+              .select()
+              .single();
+            if (error) {
+              console.error('Error actualizando en Alumnos:', error);
+              $('formErr').textContent = 'Error al actualizar en Supabase: ' + error.message;
+            } else if (updatedRow) {
+              students[idx].dni = normalizarDni(updatedRow['dni'] ?? updatedRow['DNI'] ?? updatedRow.dni ?? dni);
+            }
           }
         }
+      } else {
+        const nuevo = { id: newId(), nombre, dni, acts, cuota, ultimoPago, dbId: null };
+        const { data, error } = await _supabase
+          .from('Alumnos')
+          .insert([{ 'Nombre': nombre, 'dni': dni || null, 'Ultimo pago': ultimoPago || null }])
+          .select()
+          .single();
+        if (error) {
+          console.error('Error insertando en Alumnos:', error);
+          $('formErr').textContent = 'No se pudo guardar en Supabase: ' + error.message;
+        } else if (data) {
+          nuevo.dbId = data.id;
+          nuevo.id = `db_${data.id}`;
+          nuevo.dni = normalizarDni(data['dni'] ?? data['DNI'] ?? data.dni ?? dni);
+        }
+        students = students.filter(x => !(nuevo.dbId != null && x.dbId === nuevo.dbId) && x.id !== nuevo.id);
+        students.push(nuevo);
       }
-    } else {
-      const nuevo = { id: newId(), nombre, dni, acts, cuota, ultimoPago, dbId: null };
-      const { data, error } = await _supabase
-        .from('Alumnos')
-        .insert([{ 'Nombre': nombre, 'dni': dni || null, 'Ultimo pago': ultimoPago || null }])
-        .select()
-        .single();
-      if (error) {
-        console.error('Error insertando en Alumnos:', error);
-        $('formErr').textContent = 'No se pudo guardar en Supabase: ' + error.message;
-      } else if (data) {
-        nuevo.dbId = data.id;
-        nuevo.dni = normalizarDni(data['dni'] ?? data['DNI'] ?? data.dni ?? dni);
-      }
-      students.push(nuevo);
-    }
 
-    saveStudentsLocal();
-    resetStudentForm();
-    renderStudents();
+      saveStudentsLocal();
+      resetStudentForm();
+      renderStudents();
+    } finally {
+      guardandoAlumno = false;
+      saveBtn.disabled = false;
+      if ($('saveBtn').textContent === 'Guardando...') {
+        $('saveBtn').textContent = prevBtnTxt;
+      }
+    }
   });
 
   $('filtroEstado').addEventListener('change', renderStudents);
@@ -1657,10 +1744,13 @@
 
       const delB = btn('Borrar', 'b-del', async () => {
         if (!confirm(`¿Eliminar a ${st.nombre}?`)) return;
-        students = students.filter(x => x.id !== st.id);
+        students = students.filter((x) => {
+          if (st.dbId != null && x.dbId != null) return x.dbId !== st.dbId;
+          return x.id !== st.id;
+        });
         saveStudentsLocal();
         renderStudents();
-        if (st.dbId) {
+        if (st.dbId != null) {
           const { error } = await _supabase.from('Alumnos').delete().eq('id', st.dbId);
           if (error) console.error('Error borrando alumno:', error);
         }
@@ -1686,23 +1776,38 @@
     }
 
     if (Array.isArray(data)) {
-      const localesPorNombre = new Map(students.map(s => [s.nombre.trim().toLowerCase(), s]));
-      students = data.map((row) => {
+      const localesPorDbId = new Map(
+        students.filter(s => s.dbId != null).map(s => [String(s.dbId), s])
+      );
+      const localesPorNombre = new Map(
+        students.filter(s => s.dbId == null).map(s => [s.nombre.trim().toLowerCase(), s])
+      );
+      const vistosIds = new Set();
+      const cargados = [];
+
+      data.forEach((row) => {
+        const key = String(row.id);
+        if (vistosIds.has(key)) return;
+        vistosIds.add(key);
+
         const nombreRow = row['Nombre'] ?? row.nombre ?? '';
         const dniRow = normalizarDni(row['dni'] ?? row['DNI'] ?? row.dni ?? '');
         const ultimoPagoRow = row['Ultimo pago'] ?? row.ultimoPago ?? '';
-        const localMatch = localesPorNombre.get((nombreRow || '').trim().toLowerCase());
+        const localMatch = localesPorDbId.get(key) || localesPorNombre.get((nombreRow || '').trim().toLowerCase());
         const acts = localMatch?.acts?.length ? localMatch.acts : ['MMA'];
-        return {
-          id: localMatch?.id || `db_${row.id}`,
+
+        cargados.push({
+          id: `db_${row.id}`,
           dbId: row.id,
           nombre: nombreRow,
           dni: dniRow,
           ultimoPago: ultimoPagoRow,
           acts,
           cuota: calcCuota(acts)
-        };
+        });
       });
+
+      students = cargados;
       saveStudentsLocal();
     }
     renderStudents();
