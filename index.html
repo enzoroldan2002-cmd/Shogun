@@ -341,7 +341,7 @@
       <a href="#tienda">Tienda</a>
       <a href="#contacto">Contacto</a>
       <a href="#acceso" class="acceso-link">Ingreso DNI</a>
-      <a href="#alumnos" class="alumnos">Alumnos</a>
+      <a href="?admin=1#alumnos" target="_blank" rel="noopener" class="alumnos">Alumnos</a>
     </div>
   </div>
 </nav>
@@ -531,14 +531,6 @@
               placeholder="Anotar alumno por nombre o DNI..."
               autocomplete="off"
             >
-            <select id="asistenciaActividad" aria-label="Actividad de asistencia">
-              <option value="MMA">MMA</option>
-              <option value="Luta Livre">Luta Livre</option>
-              <option value="Muay Thai">Muay Thai</option>
-              <option value="Boxeo">Boxeo</option>
-              <option value="MMA Infantiles">MMA Infantiles</option>
-              <option value="Funcional FCT">Funcional FCT</option>
-            </select>
             <button type="submit" class="btn btn-red" style="padding:10px 18px;font-size:.85rem">Anotar presente</button>
           </div>
         </form>
@@ -1100,22 +1092,39 @@
     observe(card, i);
   });
 
+  // ---------- Canal de sincronización entre pestañas ----------
+  const shogunChannel = ('BroadcastChannel' in window) ? new BroadcastChannel('shogun_mma_sync') : null;
+
+  function estaAdminActivoEnNavegador() {
+    return session || sessionStorage.getItem('shogun_admin') === '1' || localStorage.getItem('shogun_admin_active') === '1';
+  }
+
   // ---------- Asistencia Diaria del Dojo ----------
   let asistenciaDia = JSON.parse(localStorage.getItem('shogun_asistencia_dia') || 'null') || {
     fecha: HOY_ISO,
     presentes: []
   };
 
-  function saveAsistenciaLocal() {
+  function saveAsistenciaLocal(broadcast = true) {
     localStorage.setItem('shogun_asistencia_dia', JSON.stringify(asistenciaDia));
+    if (broadcast && shogunChannel) {
+      shogunChannel.postMessage({ type: 'asistencia_updated', data: asistenciaDia });
+    }
   }
 
-  function registrarAsistenciaHoy(nombre, dni = '', actividad = '') {
+  function formatearActividadesTexto(acts) {
+    const arr = Array.isArray(acts)
+      ? acts.map(a => String(a || '').trim()).filter(Boolean)
+      : String(acts || '').split(',').map(a => a.trim()).filter(Boolean);
+    return arr.length ? arr.join(', ') : 'Sin actividades asignadas';
+  }
+
+  function registrarAsistenciaHoy(nombre, dni = '', actividades = []) {
     const nombreLimpio = String(nombre || '').trim();
     const dniLimpio = normalizarDni(dni);
     if (!nombreLimpio && !dniLimpio) return;
 
-    const actElegida = actividad || $('asistenciaActividad')?.value || 'MMA';
+    const actsTexto = formatearActividadesTexto(actividades);
     const yaIdx = asistenciaDia.presentes.findIndex((p) =>
       (dniLimpio && p.dni && p.dni === dniLimpio) ||
       (nombreLimpio && normalizarTexto(p.nombre) === normalizarTexto(nombreLimpio))
@@ -1125,18 +1134,18 @@
     const hora = `${String(ahora.getHours()).padStart(2, '0')}:${String(ahora.getMinutes()).padStart(2, '0')}`;
 
     if (yaIdx !== -1) {
-      asistenciaDia.presentes[yaIdx].actividad = actElegida;
+      asistenciaDia.presentes[yaIdx].actividades = actsTexto;
       asistenciaDia.presentes[yaIdx].hora = hora;
     } else {
       asistenciaDia.presentes.push({
         id: newId(),
         nombre: nombreLimpio || `DNI ${dniLimpio}`,
         dni: dniLimpio,
-        actividad: actElegida,
+        actividades: actsTexto,
         hora
       });
     }
-    saveAsistenciaLocal();
+    saveAsistenciaLocal(true);
     renderAsistenciaDia();
   }
 
@@ -1168,7 +1177,7 @@
 
       const actSpan = document.createElement('span');
       actSpan.className = 'act-tag';
-      actSpan.textContent = p.actividad || 'MMA';
+      actSpan.textContent = p.actividades || p.actividad || 'Sin actividades asignadas';
 
       const horaSpan = document.createElement('span');
       horaSpan.textContent = ` (${p.hora})`;
@@ -1179,7 +1188,7 @@
       rmBtn.textContent = '×';
       rmBtn.addEventListener('click', () => {
         asistenciaDia.presentes = asistenciaDia.presentes.filter(x => x.id !== p.id);
-        saveAsistenciaLocal();
+        saveAsistenciaLocal(true);
         renderAsistenciaDia();
       });
 
@@ -1194,14 +1203,13 @@
       fecha: `${ahora.getFullYear()}-${String(ahora.getMonth() + 1).padStart(2, '0')}-${String(ahora.getDate()).padStart(2, '0')} (${ahora.toLocaleTimeString('es-AR', { hour: '2-digit', minute: '2-digit' })})`,
       presentes: []
     };
-    saveAsistenciaLocal();
+    saveAsistenciaLocal(true);
     renderAsistenciaDia();
   });
 
   $('asistenciaForm').addEventListener('submit', (e) => {
     e.preventDefault();
     const raw = $('asistenciaInput').value.trim();
-    const actividad = $('asistenciaActividad').value;
     if (!raw) return;
 
     const dniBuscado = normalizarDni(raw);
@@ -1213,12 +1221,38 @@
     });
 
     if (match) {
-      registrarAsistenciaHoy(match.nombre, match.dni, actividad);
+      registrarAsistenciaHoy(match.nombre, match.dni, match.acts || []);
     } else {
-      registrarAsistenciaHoy(raw, dniBuscado, actividad);
+      registrarAsistenciaHoy(raw, dniBuscado, []);
     }
     $('asistenciaInput').value = '';
     $('asistenciaInput').focus();
+  });
+
+  if (shogunChannel) {
+    shogunChannel.addEventListener('message', (ev) => {
+      if (ev.data?.type === 'asistencia_updated' && ev.data.data) {
+        asistenciaDia = ev.data.data;
+        localStorage.setItem('shogun_asistencia_dia', JSON.stringify(asistenciaDia));
+        renderAsistenciaDia();
+      }
+      if (ev.data?.type === 'students_updated' && Array.isArray(ev.data.data)) {
+        students = deduplicarAlumnos(ev.data.data);
+        localStorage.setItem('shogun_students', JSON.stringify(students));
+        actualizarSugerenciasAlumnos();
+      }
+    });
+  }
+
+  window.addEventListener('storage', (ev) => {
+    if (ev.key === 'shogun_asistencia_dia' && ev.newValue) {
+      asistenciaDia = JSON.parse(ev.newValue);
+      renderAsistenciaDia();
+    }
+    if (ev.key === 'shogun_students' && ev.newValue) {
+      students = deduplicarAlumnos(JSON.parse(ev.newValue));
+      actualizarSugerenciasAlumnos();
+    }
   });
 
   // ---------- Control de Ingreso por DNI o Nombre (Supabase) ----------
@@ -1273,16 +1307,24 @@
       .select('*');
 
     if (!error && Array.isArray(data)) {
-      registros = data.map((row) => ({
-        nombre: row['Nombre'] ?? row.nombre ?? 'Alumno',
-        dni: normalizarDni(row['dni'] ?? row['DNI'] ?? row.dni ?? ''),
-        ultimoPago: row['Ultimo pago'] ?? row.ultimoPago ?? ''
-      }));
+      registros = data.map((row) => {
+        const rawActs = row['Actividades'] ?? row['actividades'] ?? row.actividades ?? row.acts ?? null;
+        const parsedActs = Array.isArray(rawActs)
+          ? rawActs
+          : (typeof rawActs === 'string' && rawActs.trim() ? rawActs.split(',').map(x => x.trim()).filter(Boolean) : null);
+        return {
+          nombre: row['Nombre'] ?? row.nombre ?? 'Alumno',
+          dni: normalizarDni(row['dni'] ?? row['DNI'] ?? row.dni ?? ''),
+          ultimoPago: row['Ultimo pago'] ?? row.ultimoPago ?? '',
+          acts: parsedActs
+        };
+      });
     } else if (students.length) {
       registros = students.map((st) => ({
         nombre: st.nombre || 'Alumno',
         dni: normalizarDni(st.dni),
-        ultimoPago: st.ultimoPago || ''
+        ultimoPago: st.ultimoPago || '',
+        acts: st.acts || []
       }));
     } else {
       reproducirSonido('negativo');
@@ -1313,15 +1355,20 @@
         (match.dni && normalizarDni(s.dni) === match.dni) ||
         normalizarTexto(s.nombre) === normalizarTexto(nombreAlumno)
       );
-      const actAlumno = stLocal?.acts?.[0] || 'MMA';
+      const actsAlumno = (match.acts && match.acts.length) ? match.acts : (stLocal?.acts || []);
+      const actsTexto = formatearActividadesTexto(actsAlumno);
 
       if (esPagoAlDia(ultimoPago)) {
         reproducirSonido('positivo');
-        registrarAsistenciaHoy(nombreAlumno, match.dni, actAlumno);
-        setKioskState('ok', '✓', 'APROBADO', `${nombreAlumno} · ${actAlumno} · Cuota al día (vence ${venceTexto})`);
+        const anotado = estaAdminActivoEnNavegador();
+        if (anotado) {
+          registrarAsistenciaHoy(nombreAlumno, match.dni, actsAlumno);
+        }
+        const estadoAsis = anotado ? ' · Presente registrado' : '';
+        setKioskState('ok', '✓', 'APROBADO', `${nombreAlumno} · ${actsTexto} · Cuota al día (vence ${venceTexto})${estadoAsis}`);
       } else {
         reproducirSonido('negativo');
-        setKioskState('err', '✕', 'DENEGADO', `${nombreAlumno} · Cuota vencida (venció ${venceTexto})`);
+        setKioskState('err', '✕', 'DENEGADO', `${nombreAlumno} · ${actsTexto} · Cuota vencida (venció ${venceTexto})`);
       }
     }
 
@@ -1337,9 +1384,32 @@
   // ---------- Acceso a alumnos ----------
   let session = sessionStorage.getItem('shogun_admin') === '1';
 
+  const esVistaAdminExterna = new URLSearchParams(window.location.search).get('admin') === '1';
+
+  function aplicarModoPagina() {
+    if (!esVistaAdminExterna) return;
+    document.title = 'Administración - SHOGUN MMA';
+    document.querySelectorAll('header, section:not(#alumnos)').forEach((el) => {
+      el.classList.add('hidden');
+    });
+    const navLinks = document.querySelectorAll('nav .links a');
+    navLinks.forEach((a) => {
+      const href = a.getAttribute('href') || '';
+      if (href.startsWith('#') && href !== '#alumnos') {
+        a.setAttribute('href', 'index.html' + href);
+      }
+    });
+  }
+  aplicarModoPagina();
+
   function setLocked(locked) {
     $('lockView').classList.toggle('hidden', !locked);
     $('adminView').classList.toggle('hidden', locked);
+    if (!locked) {
+      localStorage.setItem('shogun_admin_active', '1');
+    } else {
+      localStorage.removeItem('shogun_admin_active');
+    }
   }
 
   $('unlockBtn').addEventListener('click', tryUnlock);
@@ -1348,6 +1418,7 @@
     if ($('adminPass').value === ADMIN_PASSWORD) {
       session = true;
       sessionStorage.setItem('shogun_admin', '1');
+      localStorage.setItem('shogun_admin_active', '1');
       $('adminPass').value = '';
       $('lockErr').textContent = '';
       setLocked(false);
@@ -1359,6 +1430,7 @@
   $('lockBtn').addEventListener('click', () => {
     session = false;
     sessionStorage.removeItem('shogun_admin');
+    localStorage.removeItem('shogun_admin_active');
     setLocked(true);
   });
 
@@ -1549,10 +1621,13 @@
   let guardandoAlumno = false;
   actualizarSugerenciasAlumnos();
 
-  function saveStudentsLocal() {
+  function saveStudentsLocal(broadcast = true) {
     students = deduplicarAlumnos(students);
     localStorage.setItem('shogun_students', JSON.stringify(students));
     actualizarSugerenciasAlumnos();
+    if (broadcast && shogunChannel) {
+      shogunChannel.postMessage({ type: 'students_updated', data: students });
+    }
   }
 
   function estaAlDia(st) {
@@ -1793,8 +1868,12 @@
         const nombreRow = row['Nombre'] ?? row.nombre ?? '';
         const dniRow = normalizarDni(row['dni'] ?? row['DNI'] ?? row.dni ?? '');
         const ultimoPagoRow = row['Ultimo pago'] ?? row.ultimoPago ?? '';
+        const rawActs = row['Actividades'] ?? row['actividades'] ?? row.actividades ?? row.acts ?? null;
+        const dbActs = Array.isArray(rawActs)
+          ? rawActs.filter(Boolean)
+          : (typeof rawActs === 'string' && rawActs.trim() ? rawActs.split(',').map(x => x.trim()).filter(Boolean) : []);
         const localMatch = localesPorDbId.get(key) || localesPorNombre.get((nombreRow || '').trim().toLowerCase());
-        const acts = localMatch?.acts?.length ? localMatch.acts : ['MMA'];
+        const acts = localMatch?.acts?.length ? localMatch.acts : (dbActs.length ? dbActs : ['MMA']);
 
         cargados.push({
           id: `db_${row.id}`,
